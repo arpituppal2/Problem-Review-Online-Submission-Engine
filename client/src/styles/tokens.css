@@ -1,0 +1,584 @@
+@import "./motion-steps.css";
+@font-face {
+  font-family: "STIX Two Math";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/stix-two-math.woff2") format("woff2");
+}
+
+/* UI fonts are self-hosted: no third-party stylesheet or font request on first paint.
+   Both UI files are variable fonts. Their full axes are declared here so every
+   requested weight is served by the shipped file instead of synthesized. */
+@font-face {
+  font-family: "Google Sans Flex";
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("/fonts/google-sans-flex-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Google Sans Flex";
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url("/fonts/google-sans-flex-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020,
+    U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Geist Mono";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-symbols2.woff2") format("woff2");
+  unicode-range: U+2000-2008, U+200A, U+23B8-23BD, U+2500-259F;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PROSE DESIGN SYSTEM
+   Sharp corners, dense work surfaces, restrained blue primary actions,
+   and quiet neutral backgrounds across public and workspace pages.
+═══════════════════════════════════════════════════════════════ */
+:root {
+  /* ── Brand palette ───────────────────────────────────────── */
+  --brand-blue: #2774ae;
+  /* The brand's second colour is blue: the old gold CTA read as a warning and
+     dropped the white label below AA, so --brand-gold now tracks the blue. */
+  --brand-gold: #2774ae;
+  --brand-blue-darkest: #003b5c;
+  --brand-blue-darker: #005587;
+  --brand-gold-darkest: #005587;
+  --org-primary: var(--brand-blue);
+  --org-accent: var(--brand-blue);
+  --org-sidebar: #f7f7f8;
+  --org-cta: var(--brand-gold);
+  --org-cta-text: #ffffff;
+
+  /* ── Typography ──────────────────────────────────────────── */
+  /* These names are the single source of truth for UI typography. The fonts are
+     local WOFF2 files, so there is no third-party font stack to override them. */
+  --font-sans: "Google Sans Flex", system-ui, sans-serif;
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans) !important;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-math: "STIX Two Math", serif;
+  /* Plane-compat aliases retained for the live unscoped .plane-* chrome. */
+  --font-heading: var(--font-display) !important;
+  --font-code: var(--font-mono) !important;
+
+  /* ── Type scale ──────────────────────────────────────────── */
+  --text-2xs: 0.6875rem; /* 11px — micro metadata floor (badges, stamps) */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem; /* 16px */
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+
+  /* Accent RGB for soft washes (navy brand) */
+  --accent-rgb: 39, 116, 174;
+
+  /* ── Spacing (4px base) ──────────────────────────────────── */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-9: 2.25rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* ── Shape — Linear standard geometry ───────────────────────── */
+  /* !important: collides with the vendored Plane :root block (see Typography). */
+  --radius-xs: 4px !important;
+  --radius-sm: 6px !important;
+  --radius-md: 8px !important;
+  --radius-lg: 10px !important;
+  --radius-xl: 12px !important;
+  --radius-2xl: 16px;
+  --radius-full: 9999px;
+  --radius-card: 8px;
+  --radius-btn: 6px;
+  --radius-input: 6px;
+  --radius-badge: 9999px;
+  --radius-pill: 9999px;
+  --border-hairline: 1px solid rgba(0, 0, 0, 0.08);
+
+  /* ── Motion & Animation (canonical — consumed by animations.css + shell) ──
+     Three curves, no overshoot anywhere: expo-out settles entrances, quart-out
+     answers interaction instantly, the standard in-out handles symmetric moves.
+     The old overshooting "spring" curves are gone — the bounce read as
+     playful, not premium, and hover feedback trailed the pointer. */
+  /* !important: collides with the vendored Plane :root block (see Typography). */
+  --ease-out: var(--motion-ease-premium) !important;
+  --ease-in-out: var(--motion-ease-in-out-cubic-strict) !important;
+  --ease-drawer: var(--motion-ease-drawer);
+  --ease-out-expo: var(--motion-ease-out-expo);
+  --ease-expo-out: var(--ease-out-expo);
+  --ease-out-quart: var(--motion-ease-out-quart);
+  --ease-premium: var(--motion-ease-premium);
+  --plane-ease: var(--motion-duration-240) var(--motion-ease-premium);
+
+  /* Durations: entrances settle in 480–720ms, interaction feedback answers in
+     200–280ms. Smooth, calm pacing that feels expensive, deliberate, and premium. */
+  --motion-instant: var(--motion-duration-140);
+  --motion-fast: var(--motion-duration-240);
+  --motion-base: var(--motion-duration-360);
+  --motion-normal: var(--motion-base);
+  --motion-hover: var(--motion-duration-260);
+  --motion-slow: var(--motion-duration-540);
+  --motion-entrance: var(--motion-duration-560);
+  --motion-stagger: var(--motion-duration-70);
+  --dur-reveal: var(--motion-duration-720);
+  --transition-ui: var(--motion-base) var(--ease-premium);
+  --transition-transform: transform var(--motion-hover) var(--ease-premium);
+  --transition-fade: opacity var(--motion-fast) var(--ease-premium);
+  /* Pane resize (width/transform): the drawer curve, not an interactive one —
+     width changes need a longer settle than hover feedback. */
+  --transition-panel: var(--motion-slow) var(--ease-drawer);
+
+  /* ── Sidebar dimensions ──────────────────────────────────── */
+  --sidebar-w: 14rem;
+  --sidebar-w-collapsed: 3.5rem;
+  --content-max: 1440px;
+
+  /* ── Semantic support tokens ──────────────────────────────── */
+  --color-focus-ring: var(--brand-blue);
+  --color-border-strong: rgba(39, 116, 174, 0.48);
+
+  /* ── Z-Index Scale ─────────────────────────────────────────── */
+  --z-dropdown: 100;
+  --z-popover: 900;
+  --z-sticky-header: 200;
+  --z-modal-backdrop: 1000;
+  --z-modal: 1001;
+  --z-tooltip: 1100;
+  --z-toast: 1200;
+
+  /* ── Apple HIG Device Tokens (iOS / iPadOS / macOS) ──────────── */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --touch-target-min: 44px;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LIGHT THEME
+══════════════════════════════════════════════════════════════ */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f8fc;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f6fb;
+  --color-surface-offset: #e7f0f8;
+  --color-surface-cool: #eef6ff;
+  --color-panel-accent: rgba(39, 116, 174, 0.1);
+  --color-divider: rgba(0, 0, 0, 0.06);
+  --color-border: rgba(0, 0, 0, 0.08);
+  --border-subtle: rgba(0, 0, 0, 0.06);
+
+  --color-text: #0a1628;
+  --color-text-muted: #2c4a6e;
+  --color-text-faint: #4a6b8a;
+  --color-text-inverse: #ffffff;
+  --accent-rgb: 39, 116, 174;
+
+  /* Skeleton placeholders (components/Skeleton.jsx): one tone step below the
+     surface they sit on, with a low-contrast sheen sweeping across. */
+  --skeleton-bg: #e9eff7;
+  --skeleton-sheen: rgba(255, 255, 255, 0.7);
+
+  --color-accent: #2774ae;
+  --color-accent-hover: #005587;
+  --color-accent-active: #003b5c;
+  --color-cta-bg: #2774ae;
+  --color-cta-text: #ffffff;
+  --color-cta-hover: #005587;
+  --color-success: #15803d;
+  --color-success-text: #166534;
+  --color-warning: #d97706;
+  --color-warning-text: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-text: #b91c1c;
+  --button-primary-bg: #2774ae;
+  --button-primary-fill: #003b5c;
+  --button-filled-bg: #005587;
+  --button-filled-fill: #003b5c;
+  --button-outline-fill: #2c4a6e;
+  --button-ghost-fill: #6b8bad;
+  --button-icon-fill: #4a7ba8;
+  --button-success-bg: #15803d;
+  --button-success-fill: #166534;
+
+  /* Layered diffused shadows (expensive, calm) */
+  --shadow-xs: 0 1px 2px rgba(10, 22, 40, 0.04);
+  --shadow-sm:
+    0 1px 3px rgba(10, 22, 40, 0.05), 0 1px 2px rgba(10, 22, 40, 0.03);
+  --shadow-md:
+    0 4px 16px rgba(10, 22, 40, 0.06), 0 1px 3px rgba(10, 22, 40, 0.03);
+  --shadow-lg:
+    0 12px 36px rgba(10, 22, 40, 0.08), 0 2px 6px rgba(10, 22, 40, 0.04);
+  --shadow-wash:
+    0 0 0 1px var(--color-border, rgba(0, 0, 0, 0.08)),
+    0 1px 3px rgba(10, 22, 40, 0.04);
+
+  /* Mild surface washes */
+  --wash-subtle: color-mix(
+    in srgb,
+    var(--color-accent, #2774ae) 4%,
+    transparent
+  );
+  --wash-hover: color-mix(in srgb, var(--color-text, #0a1628) 4%, transparent);
+  --wash-active: color-mix(in srgb, var(--color-text, #0a1628) 7%, transparent);
+  --wash-accent: color-mix(
+    in srgb,
+    var(--color-accent, #2774ae) 8%,
+    transparent
+  );
+  --wash-accent-active: color-mix(
+    in srgb,
+    var(--color-accent, #2774ae) 14%,
+    transparent
+  );
+
+  /* ── Linear-style app shell (plane mode) ─────────────────── */
+  --linear-canvas: #f7f7f8;
+  --linear-panel: #ffffff;
+  --linear-border: rgba(0, 0, 0, 0.08);
+  --linear-sidebar: #f7f7f8;
+  --linear-panel-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.05), 0 16px 40px -12px rgba(15, 23, 42, 0.22);
+
+  /* ── Sidebar ─────────────────────────────────────────────── */
+  --sidebar-bg: var(--org-sidebar, var(--linear-sidebar));
+  /* One ink drives every sidebar tone. Branding sets --sidebar-ink from the
+     picked fill (see deriveSidebarInk), so a dark sidebar gets light ink and a
+     light one gets dark ink instead of a fixed grey. Defaults here cover the
+     pre-hydration paint. */
+  --sidebar-ink: #000000;
+  --sidebar-border: color-mix(in srgb, var(--sidebar-ink) 12%, transparent);
+  --sidebar-text: var(--sidebar-ink);
+  --sidebar-text-active: var(--sidebar-ink);
+  --sidebar-hover-bg: color-mix(in srgb, var(--sidebar-ink) 6%, transparent);
+  --sidebar-active-bg: rgba(0, 0, 0, 0.16);
+  --sidebar-active-bar: var(--brand-blue, #2774ae);
+  --sidebar-brand-rule: color-mix(in srgb, var(--sidebar-ink) 14%, transparent);
+
+  /* ── Status badges ───────────────────────────────────────── */
+  --badge-needs-review-bg: #fff1f2;
+  --badge-needs-review-text: #be123c;
+  --badge-needs-review-border: #fecdd3;
+  --badge-endorsed-bg: #f0fdf4;
+  --badge-endorsed-text: #15803d;
+  --badge-endorsed-border: #bbf7d0;
+  --badge-resolved-bg: #eff6ff;
+  --badge-resolved-text: #1d4ed8;
+  --badge-resolved-border: #bfdbfe;
+  --badge-idea-bg: #fefce8;
+  --badge-idea-text: #a16207;
+  --badge-idea-border: #fde68a;
+  --badge-hall-of-fame-bg: #fffbeb;
+  --badge-hall-of-fame-text: #92400e;
+  --badge-hall-of-fame-border: #fcd34d;
+  --badge-archived-bg: #f8fafc;
+  --badge-archived-text: #64748b;
+  --badge-archived-border: #cbd5e1;
+  --badge-blocking-bg: #fef2f2;
+  --badge-blocking-text: #991b1b;
+  --badge-blocking-border: #fecaca;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DARK THEME (Deep Obsidian / Apple & Linear aesthetic)
+══════════════════════════════════════════════════════════════ */
+.dark,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Linear × GitHub dark — #0A0A0C canvas, tone-step elevation, navy accent */
+  --color-bg: #0a0a0c;
+  --color-surface: #121214;
+  --color-surface-2: #1a1a1e;
+  --color-surface-offset: #222228;
+  --color-surface-cool: #0e0e12;
+  --color-panel-accent: rgba(var(--accent-rgb), 0.08);
+  --color-divider: rgba(255, 255, 255, 0.07);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --color-focus-ring: #2774ae;
+  --color-border-strong: rgba(39, 116, 174, 0.42);
+  --accent-rgb: 39, 116, 174;
+
+  --color-text: #f4f5f7;
+  --color-text-muted: #a8adb7;
+  --color-text-faint: #7a8090;
+  --color-text-inverse: #0a0a0c;
+
+  /* Skeleton placeholders — light lifts the tone, dark barely does. */
+  --skeleton-bg: #1f2026;
+  --skeleton-sheen: rgba(255, 255, 255, 0.08);
+
+  --color-accent: #2774ae;
+  --color-accent-hover: #3d8bc4;
+  --color-accent-active: #005587;
+  --color-cta-bg: #2774ae;
+  --color-cta-text: #ffffff;
+  --color-cta-hover: #1f6aa8;
+  --color-success: #10b981;
+  --color-success-text: #6ee7b7;
+  --color-warning: #f59e0b;
+  --color-warning-text: #fde68a;
+  --color-danger: #ef4444;
+  --color-danger-text: #fca5a5;
+  --button-primary-bg: #2774ae;
+  --button-primary-fill: #3d8bc4;
+  --button-filled-bg: #1a1a1e;
+  --button-filled-fill: #222228;
+  --button-outline-fill: #f4f5f7;
+  --button-ghost-fill: #a8adb7;
+  --button-icon-fill: #a8adb7;
+  --button-success-bg: #059669;
+  --button-success-fill: #047857;
+
+  /* Layered diffused shadows (dark obsidian) */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm:
+    0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-md:
+    0 4px 16px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg:
+    0 12px 40px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-wash:
+    0 0 0 1px rgba(255, 255, 255, 0.08), 0 2px 8px rgba(0, 0, 0, 0.5);
+
+  /* Mild surface washes (dark) */
+  --wash-subtle: color-mix(
+    in srgb,
+    var(--color-accent, #8bb8e8) 6%,
+    transparent
+  );
+  --wash-hover: color-mix(in srgb, var(--color-text, #f4f5f7) 6%, transparent);
+  --wash-active: color-mix(
+    in srgb,
+    var(--color-text, #f4f5f7) 10%,
+    transparent
+  );
+  --wash-accent: color-mix(
+    in srgb,
+    var(--color-accent, #8bb8e8) 12%,
+    transparent
+  );
+  --wash-accent-active: color-mix(
+    in srgb,
+    var(--color-accent, #8bb8e8) 18%,
+    transparent
+  );
+
+  /* ── Linear-style app shell (plane mode) ─────────────────── */
+  --linear-canvas: #0a0a0c;
+  --linear-panel: #121214;
+  --linear-border: rgba(255, 255, 255, 0.08);
+  --linear-sidebar: #0a0a0c;
+  --linear-panel-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
+
+  /* ── Sidebar ─────────────────────────────────────────────── */
+  --sidebar-bg: var(--org-sidebar, #0a0a0c);
+  --sidebar-ink: #ffffff;
+  --sidebar-border: color-mix(in srgb, var(--sidebar-ink) 12%, transparent);
+  --sidebar-text: var(--sidebar-ink);
+  --sidebar-text-active: var(--sidebar-ink);
+  --sidebar-hover-bg: color-mix(in srgb, var(--sidebar-ink) 8%, transparent);
+  --sidebar-active-bg: rgba(var(--accent-rgb), 0.08);
+  --sidebar-active-bar: #2774ae;
+  --sidebar-brand-rule: color-mix(in srgb, var(--sidebar-ink) 12%, transparent);
+
+  /* ── Status badges (dark) ────────────────────────────────── */
+  --badge-needs-review-bg: rgba(239, 68, 68, 0.12);
+  --badge-needs-review-text: #fca5a5;
+  --badge-needs-review-border: rgba(239, 68, 68, 0.28);
+  --badge-endorsed-bg: rgba(16, 185, 129, 0.12);
+  --badge-endorsed-text: #6ee7b7;
+  --badge-endorsed-border: rgba(16, 185, 129, 0.28);
+  --badge-resolved-bg: rgba(255, 255, 255, 0.1);
+  --badge-resolved-text: #e0e0e0;
+  --badge-resolved-border: rgba(255, 255, 255, 0.22);
+  --badge-idea-bg: rgba(245, 158, 11, 0.12);
+  --badge-idea-text: #fde68a;
+  --badge-idea-border: rgba(245, 158, 11, 0.28);
+  --badge-hall-of-fame-bg: rgba(245, 158, 11, 0.18);
+  --badge-hall-of-fame-text: #fbbf24;
+  --badge-hall-of-fame-border: rgba(245, 158, 11, 0.35);
+  --badge-archived-bg: rgba(100, 116, 139, 0.14);
+  --badge-archived-text: #94a3b8;
+  --badge-archived-border: rgba(100, 116, 139, 0.25);
+  --badge-blocking-bg: rgba(239, 68, 68, 0.18);
+  --badge-blocking-text: #fca5a5;
+  --badge-blocking-border: rgba(239, 68, 68, 0.35);
+}
+
+/* Register the theme's colour variables as <color>.
+
+   They were added so the theme cross-fade could interpolate the VARIABLES
+   themselves (see the swap rule below); the swap is a single frame now, so that
+   is no longer why they earn their keep — but the registration still is: a
+   registered variable can never carry a malformed value, so a bad override (or
+   an unset one) resolves to `initial-value` instead of invalidating every
+   declaration that reads it, which is exactly how the vendored Plane :root
+   block can poison a token. Scope is deliberate: only vars set in BOTH theme
+   blocks and pure colours — NOT vars that reference other vars (--sidebar-bg)
+   and NOT phantoms that are only sometimes defined (--text-primary/secondary/
+   tertiary), whose fallback/inherit semantics registration would replace.
+   initial-value = the light-theme value (the ship default). */
+@property --color-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f5f8fc;
+}
+@property --color-surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --color-surface-offset {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #e7f0f8;
+}
+@property --color-surface-cool {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #eef6ff;
+}
+@property --color-divider {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0.06);
+}
+@property --color-border {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0.08);
+}
+@property --border-subtle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0.06);
+}
+@property --color-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0a1628;
+}
+@property --color-text-muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2c4a6e;
+}
+@property --color-text-faint {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #4a6b8a;
+}
+@property --color-text-inverse {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --sidebar-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #b0b4bd;
+}
+@property --sidebar-text-active {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #0a1628;
+}
+@property --sidebar-hover-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(0, 0, 0, 0.05);
+}
+@property --sidebar-active-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(39, 116, 174, 0.08);
+}
+
+/* Theme swap — one frame, uniformly.
+
+   This used to cross-fade: a universal 525ms transition on the ~15 registered
+   colour tokens above plus background-color/color/border-color/fill/stroke/
+   box-shadow on every element. Measured in the running app it desynchronised.
+   The canvas, cards and sidebar interpolated while the editor fields held the
+   OLD theme's colour for the whole fade and only flipped once this class was
+   removed — so Write/Inventory showed a second pop ~600ms after the panels had
+   already finished. Mid-fade the text and its own background also passed
+   through the same tone (both endpoints swap), which collapsed contrast to
+   near-invisible for a third of a second, and every element carried a
+   20-property transition for the length of the fade.
+
+   Suppressing transitions for the swap instead makes the new variable set land
+   in ONE frame: nothing can lag behind, no intermediate colour is ever painted,
+   and the elements that carry their own (hover) colour transitions cannot
+   animate half the UI while the rest snaps — that partial animation is what
+   read as a flicker before the cross-fade was added. Transform/layout
+   transitions are re-asserted where they carry meaning (see
+   .plane-account-menu__segmented::before in plane-shell.css).
+
+   Skipped entirely for reduced-motion users, matching house convention. */
+/* The landing uses the smaller marketing cuts declared in public-pages.css.
+   Apply them on the body before that lazy stylesheet arrives, so the entry's
+   full UI faces are never requested for the first paint. ThemeRouteSync keeps
+   data-font-surface in step when the visitor navigates within the app. */
+html[data-font-surface="marketing"] body {
+  --font: "Google Sans Flex Landing", system-ui, sans-serif;
+  --font-sans: var(--font);
+  --font-display: var(--font);
+  --font-body: var(--font) !important;
+  --font-heading: var(--font) !important;
+  --mono: "Geist Mono Landing", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--mono);
+  --font-code: var(--mono) !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root[data-theme].theme-transitioning,
+  html:root[data-theme].theme-transitioning *,
+  html:root[data-theme].theme-transitioning *::before,
+  html:root[data-theme].theme-transitioning *::after {
+    transition: none !important;
+    transition-delay: 0s !important;
+  }
+}

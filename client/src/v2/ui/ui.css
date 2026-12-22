@@ -1,0 +1,436 @@
+/*
+ * v2/ui primitive styles (WS1).
+ *
+ * Every value here is a token reference. If a number is needed that no token
+ * expresses, the token is added to tokens.css and pinned by the token probe —
+ * the primitive never invents its own scale.
+ */
+
+.v2-btn {
+  height: var(--btn-h);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s1);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color var(--motion-duration-120) var(--ease),
+    border-color var(--motion-duration-120) var(--ease),
+    color var(--motion-duration-120) var(--ease),
+    transform var(--motion-duration-100) var(--ease);
+}
+
+.v2-btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.v2-btn--sm {
+  height: var(--s6);
+  padding: 0 var(--s2);
+}
+
+.v2-btn--danger {
+  background: var(--bad);
+  color: var(--panel);
+}
+
+.v2-btn--primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-btn--primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--panel));
+}
+
+.v2-btn--secondary {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.v2-btn--secondary:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.v2-btn--quiet {
+  color: var(--t2);
+}
+
+.v2-btn--quiet:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-btn:disabled,
+.v2-btn[aria-busy="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v2-btn[aria-busy="true"] {
+  cursor: progress;
+}
+
+.v2-icon-btn {
+  width: var(--btn-h);
+  height: var(--btn-h);
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  transition: background var(--motion-duration-100) var(--motion-ease-curve-cubic-bezier-0-0-0-2-1), color var(--motion-duration-100) var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+}
+
+.v2-icon-btn:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.v2-btn:focus-visible,
+.v2-icon-btn:focus-visible,
+.v2-tab:focus-visible,
+.v2-menu__item:focus-visible,
+.v2-switch:focus-visible,
+.v2-row:focus-visible,
+.v2-toast__dismiss:focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.v2-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.v2-field__label {
+  font-size: var(--fs-meta);
+  color: var(--t2);
+}
+
+.v2-field__input {
+  height: var(--input-h);
+  padding: 0 var(--s2);
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--raised);
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+
+.v2-field__input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.v2-field__input[aria-invalid="true"] {
+  border-color: var(--bad);
+}
+
+.v2-field__hint,
+.v2-field__error,
+.v2-choice__hint {
+  margin: 0;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+.v2-field__error {
+  color: var(--bad);
+}
+
+.v2-switch.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.v2-switch.is-on .v2-switch__thumb {
+  transform: translateX(var(--s3));
+}
+
+.v2-scrim {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  z-index: var(--z-modal-backdrop, 1000);
+}
+
+/* The backdrop fades on its own clock (LINEAR.mp4: ~330ms) while the surface
+   is readable by ~130ms. A pseudo-element keeps the dialog opaque as the
+   scrim arrives; animating .v2-scrim itself would fade the dialog with it. */
+.v2-scrim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: v2-scrim-in var(--motion-duration-scrim) var(--motion-ease-scrim) both;
+}
+
+.v2-dialog {
+  position: relative;
+  width: min(var(--dialog-w), calc(100vw - var(--s7)));
+  padding: var(--s6);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+}
+
+/* The dialog panel is focused programmatically to announce the sheet and to
+   keep the close button from opening with a focus ring. The app-wide focus
+   ring would draw a second border around the whole sheet, so suppress it on
+   the panel only; the X and footer actions keep their own focus states. */
+.v2-app .v2-dialog:focus-visible {
+  outline: none;
+}
+
+.v2-dialog__title {
+  margin: 0 0 var(--s3);
+  font-size: var(--fs-title);
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.v2-dialog__close {
+  position: absolute;
+  top: var(--s4);
+  right: var(--s4);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--btn-h);
+  height: var(--btn-h);
+  padding: 0;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.v2-dialog__close:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-dialog__close:focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.v2-dialog__body {
+  font-size: var(--fs-body);
+  color: var(--t2);
+}
+
+.v2-dialog__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+/* The legacy button sheet is still loaded after the v2 primitives, so the
+   global .btn wins inside a dialog footer and inflates every action to its
+   38px / 16px display style. Scope the footer back to the workspace scale:
+   quiet Close, hairline secondary, ink primary. */
+.v2-dialog__footer .btn {
+  height: var(--btn-h);
+  min-height: var(--btn-h);
+  padding: 0 var(--s3);
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  box-shadow: none;
+  color: var(--t2);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  letter-spacing: normal;
+}
+
+.v2-dialog__footer .btn.secondary {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.v2-dialog__footer .btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-dialog__footer .btn:not(.secondary):not(.primary):not(:disabled):hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-dialog__footer .btn.secondary:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.v2-dialog__footer .btn.primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--panel));
+}
+
+.v2-dialog__footer .btn:focus-visible {
+  outline: var(--focus-ring-width) solid var(--accent);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.v2-tooltip-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.v2-tooltip {
+  position: absolute;
+  left: 0;
+  top: calc(100% + var(--s1));
+  z-index: var(--z-tooltip, 900);
+  max-width: var(--tooltip-max-w);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-sm);
+  background: var(--t1);
+  color: var(--panel);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+  box-shadow: var(--float);
+}
+
+.v2-menu {
+  min-width: var(--menu-w);
+  padding: var(--s1);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r);
+  background: var(--raised);
+  box-shadow: var(--float);
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+}
+
+.v2-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  width: 100%;
+  height: var(--row-h);
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Icon, label and hint share one row. Without this the icon span wrapped to
+   its own line and the hint dropped below the label. */
+.v2-menu__icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--t3);
+}
+
+.v2-menu__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-menu__hint {
+  flex: none;
+  max-width: 45%;
+  margin-left: auto;
+  overflow: hidden;
+  color: var(--t4);
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-menu__sep {
+  height: var(--hairline);
+  margin: var(--s1) calc(var(--s1) * -1);
+  background: var(--line);
+}
+
+.v2-menu__item:hover {
+  background: var(--hover);
+}
+
+.v2-menu__item.danger {
+  color: var(--bad);
+}
+
+.v2-menu__item.danger .v2-menu__icon {
+  color: inherit;
+}
+
+.v2-menu__item:disabled {
+  color: var(--t4);
+  cursor: not-allowed;
+}
+
+.v2-menu__item:disabled .v2-menu__icon {
+  color: inherit;
+}
+
+.v2-kebab .v2-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--s1));
+  z-index: var(--z-popover, 800);
+}
+
+.v2-row.is-selected,
+.v2-row[aria-selected="true"] {
+  background: var(--selected);
+}
+
+.v2-toast {
+  position: fixed;
+  right: var(--shell-floaters-offset);
+  bottom: var(--shell-floaters-offset);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s2) var(--s3);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+  box-shadow: var(--float);
+  color: var(--t1);
+  font-size: var(--fs-body);
+  z-index: var(--z-toast, 1100);
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+}

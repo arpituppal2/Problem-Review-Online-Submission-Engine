@@ -1,0 +1,3609 @@
+/* The rail and gutter share one flat surface. The panel keeps its own flat
+   main-area fill, so the grey wraparound stays visible around every edge
+   instead of fading into the bottom of the page. */
+.v2-app {
+  --shell-statusbar-h: 28px;
+  position: absolute;
+  inset: 0;
+  height: var(--v2-viewport-h, 100%);
+  background: var(--side-wash);
+  color: var(--t2);
+  font: 400 var(--fs-body) / var(--lh-body) var(--font);
+}
+
+.v2-app h1,
+.v2-app h2,
+.v2-app h3,
+.v2-app h4,
+.v2-app h5,
+.v2-app h6 {
+  font-family: var(--font);
+}
+
+.v2-mobile-nav-toggle,
+.v2-mobile-nav-scrim {
+  display: none;
+}
+
+/* Width is an invariant while open: var(--side) on every route. Only the
+   explicit collapse toggle (or ⌘B) may change it, and collapsing removes the
+   rail from the layout entirely (D-09). */
+.v2-app aside.v2-side {
+  position: absolute;
+  left: 0;
+  top: var(--shell-frame-pad);
+  bottom: 0;
+  width: var(--side);
+  min-width: var(--side);
+  max-width: var(--side);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  /* Search and collapse share the 28px brand row. The fixed toggle below
+     exists only while the rail is folded, so the column keeps one top line. */
+  padding: var(--shell-frame-pad) 12px;
+  overflow: hidden;
+  z-index: 2;
+  /* Paint the rail rather than letting the frame show through. It is the
+     same flat wash as the gutter, so the fill is invisible at the join, but
+     the sidebar always owns its surface. */
+  background: var(--side-wash);
+  opacity: 1;
+  transform: translateX(0);
+  /* Collapse is a slide, not a squeeze. The rail keeps its width, so every
+     label keeps its layout and travels left/right with the surface instead of
+     being revealed or clipped in place (LINEAR.mp4, 120fps). The rail is one
+     promoted layer: a full-height transform must not repaint the page. */
+  will-change: transform;
+  transition:
+    transform var(--motion-duration-fold) var(--motion-ease-fold),
+    visibility var(--motion-duration-0) var(--motion-ease-linear);
+}
+
+.v2-app[data-side="right"] aside.v2-side {
+  left: auto;
+  right: 0;
+}
+
+/* Collapsed: the rail goes flush from below the top header bar all the way to
+   the bottom of the viewport, matching Linear. */
+.v2-app[data-collapsed="1"] aside.v2-side {
+  top: calc(
+    var(--shell-frame-pad) + var(--shell-header-h)
+  );
+  bottom: 0;
+  left: 0;
+  width: var(--side);
+  min-width: 0;
+  max-width: none;
+  padding: var(--shell-frame-pad);
+  border-radius: 0;
+  transform: translateX(calc(-1 * var(--side)));
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: none;
+  transition:
+    transform var(--motion-duration-fold) var(--motion-ease-fold),
+    top var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold),
+    bottom var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold),
+    left var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold),
+    width var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold),
+    border-radius var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold),
+    visibility var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold);
+}
+
+/* Opening is a slide from the side, not a growth from the bottom. The sheet's
+   card geometry (top, bottom, width, radius) lands instantly while it is still
+   off-screen, so only the horizontal transform travels the 319ms beat. The
+   old list eased `top` too, which lifted the card up out of the footer on its
+   way in. A drag still snaps: the body class removes this list for the length
+   of the gesture. */
+@media (min-width: 601px) {
+  /* The rail is a full-height white sheet, not a column that starts on the
+     panel's top line. It keeps the brand where it was (20px of top padding)
+     while the surface runs to the viewport edge. Its right edge is flush: no
+     corner, border or cast shadow, so it reads as the side of the app rather
+     than a floating card. */
+  .v2-app:not([data-collapsed="1"]) aside.v2-side {
+    top: 0;
+    padding-top: calc(var(--shell-frame-pad) * 2);
+    background: var(--side-wash);
+    border-radius: 0;
+    z-index: 3;
+    box-shadow: none;
+  }
+
+  /* A 28px brand row under 20px of rail padding centers the workspace name at
+     34px; the 44px page headers start at the 10px frame and center their
+     titles at 32px. Lift the brand alone so both sit on the same line without
+     moving the search field or the nav. */
+  .v2-app:not([data-collapsed="1"]) aside.v2-side .v2-brand {
+    position: relative;
+    top: -2px;
+  }
+
+  body:not(.v2-side-resizing) .v2-app:not([data-collapsed="1"]) aside.v2-side {
+    transition:
+      transform var(--motion-duration-fold) var(--motion-ease-fold),
+      top var(--motion-duration-0) var(--motion-ease-linear),
+      bottom var(--motion-duration-0) var(--motion-ease-linear),
+      left var(--motion-duration-0) var(--motion-ease-linear),
+      width var(--motion-duration-0) var(--motion-ease-linear),
+      border-radius var(--motion-duration-0) var(--motion-ease-linear),
+      box-shadow var(--motion-duration-fold) var(--motion-ease-fold),
+      visibility var(--motion-duration-0) var(--motion-ease-linear);
+  }
+}
+
+/* Hover peek: the pointer in the left frame reveals the full rail over the
+   panel. The panel keeps its collapsed left edge; the rail does not reflow
+   the page, dim it, or lift off it as a card. The edge is also a click target,
+   so a press pins the rail instead of only previewing it. */
+.v2-side-peek-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--shell-frame-pad);
+  z-index: 6;
+  cursor: default;
+}
+
+/* The peek card begins below the header, leaving a gap between its top edge
+   and the fold control. This transparent strip completes the hover path so
+   the pointer can travel from the arrows into the card. */
+.v2-side-peek-bridge {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  z-index: 6;
+  width: calc(var(--side) - var(--shell-frame-pad));
+  /* Must reach past the peek card's top edge (a 4px step below the header),
+     or the pointer crosses a dead strip and the peek closes on it. */
+  height: 24px;
+  cursor: default;
+  pointer-events: auto;
+}
+
+/* Hover peek: the scrim is both the click target that closes the peek and the
+   wash that sets the page behind the transient rail. It enters and leaves on
+   the rail's own fold beat, so the panel dims with the slide instead of
+   snapping (CH-275). */
+.v2-side-peek-scrim {
+  position: absolute;
+  inset: 0;
+  /* Above the panel so a peek click closes the rail instead of reaching the
+     page, but below the peek sheet itself. */
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--peek-scrim);
+  pointer-events: auto;
+  cursor: default;
+  animation: v2-scrim-in var(--motion-duration-fold)
+    var(--motion-ease-fold) both;
+}
+
+.v2-app[data-peek-leaving="1"] .v2-side-peek-scrim {
+  animation: v2-peek-scrim-out var(--motion-duration-fold)
+    var(--motion-ease-fold) both;
+  pointer-events: none;
+}
+
+.v2-app[data-peek-pinning="1"] .v2-side-peek-scrim {
+  animation: v2-peek-scrim-out var(--motion-duration-fold)
+    var(--motion-ease-fold) both;
+  pointer-events: none;
+}
+
+@keyframes v2-peek-scrim-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Hover peek: the rail returns as a sheet that tucks under the header rather
+   than stopping on its splitter. The 8px lift keeps the brand row out of the
+   title rule's alignment; the rail toggle ends at 44px, so the sheet still
+   clears it. Only its right corners curve; the left edge runs flush to the
+   window, so both left corners stay square. It keeps the open rail's flat
+   surface, and lifts off the washed page with a soft right/bottom shadow. */
+.v2-app[data-collapsed="1"][data-peek="1"] aside.v2-side {
+  top: calc(var(--shell-frame-pad) + var(--shell-header-h) - 8px);
+  bottom: 0;
+  left: 0;
+  width: var(--side);
+  padding-top: calc(var(--shell-frame-pad) + 12px);
+  border-radius: 0 12px 12px 0;
+  background: var(--side-wash);
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 5;
+  box-shadow: var(--peek-shadow);
+  transition:
+    top var(--motion-duration-0) var(--motion-ease-linear),
+    bottom var(--motion-duration-0) var(--motion-ease-linear),
+    left var(--motion-duration-0) var(--motion-ease-linear),
+    width var(--motion-duration-0) var(--motion-ease-linear),
+    border-radius var(--motion-duration-0) var(--motion-ease-linear),
+    transform var(--motion-duration-fold) var(--motion-ease-fold),
+    visibility var(--motion-duration-0) var(--motion-ease-linear) var(--motion-duration-0);
+}
+
+/* Leaving: the labels lose emphasis before the sheet retracts, so they never
+   snap mid-slide. The page itself stays undimmed. */
+.v2-app[data-collapsed="1"][data-peek="1"][data-peek-leaving="1"] aside.v2-side {
+  transform: translateX(calc(-1 * var(--side)));
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 5;
+  /* The shadow rides the retracting sheet instead of blinking off at t=0. */
+  box-shadow: var(--peek-shadow);
+  transition:
+    transform var(--motion-duration-fold) var(--motion-ease-fold),
+    visibility var(--motion-duration-0) var(--motion-ease-linear)
+      var(--motion-duration-fold);
+}
+
+/* Pinning keeps the peek surface on screen while it becomes the open rail. If
+   the page is allowed to paint over it, the panel wipes across the rail and
+   reads as a collapse-and-reopen. Carry the flush surface's top and padding
+   into the open geometry on the fold beat so the rail only moves its brand
+   inset in place. */
+.v2-app[data-peek-pinning="1"][data-peek="1"][data-collapsed="0"] aside.v2-side {
+  z-index: 5;
+  box-shadow: 0 0 0 0 transparent;
+  transition:
+    top var(--motion-duration-fold) var(--motion-ease-fold),
+    bottom var(--motion-duration-fold) var(--motion-ease-fold),
+    left var(--motion-duration-fold) var(--motion-ease-fold),
+    width var(--motion-duration-fold) var(--motion-ease-fold),
+    padding var(--motion-duration-fold) var(--motion-ease-fold),
+    border-radius var(--motion-duration-fold) var(--motion-ease-fold),
+    transform var(--motion-duration-fold) var(--motion-ease-fold),
+    box-shadow var(--motion-duration-fold) var(--motion-ease-fold),
+    visibility var(--motion-duration-0) var(--motion-ease-linear);
+}
+
+.v2-app aside.v2-side :is(.v2-brand, .v2-nav, .v2-foot) {
+  transition: opacity var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-app[data-peek-leaving="1"] aside.v2-side :is(.v2-brand, .v2-nav, .v2-foot) {
+  opacity: 0.72;
+}
+
+.v2-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 0 0 6px;
+  width: 100%;
+  min-width: 0;
+  transition: padding-left var(--motion-duration-fold) var(--motion-ease-fold);
+}
+
+.v2-brand__mark {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.v2-brand__mark img {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.v2-brand .ws {
+  color: var(--t1);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.v2-brand__acts {
+  margin-left: auto;
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+
+.v2-app aside.v2-side:not([data-collapsed="1"]) .v2-brand__search {
+  display: none !important;
+}
+
+.v2-sidebar-search-row {
+  padding: 4px 4px 6px;
+}
+
+.v2-sidebar-search-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  /* The 1px border adds a pixel; 7px keeps the icon on the rail's 24px icon
+     column and the label on its 48px text column, like every nav row. */
+  padding: 0 9px 0 7px;
+  /* The search is a control, not another grey band: the panel's white sits
+     above the darker rail and carries the edge on its own. */
+  background: var(--panel);
+  border: 1px solid var(--edge-line);
+  border-radius: 6px;
+  box-shadow: var(--edge-shadow);
+  color: var(--t3);
+  font: inherit;
+  font-size: 13px;
+  line-height: 28px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.v2-sidebar-search-bar:hover {
+  background: var(--panel);
+  border-color: var(--line-2);
+  color: var(--t1);
+}
+
+.v2-sidebar-search-label {
+  flex: 1;
+  text-align: left;
+  font-weight: 400;
+}
+
+.v2-nav {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.v2-app aside.v2-side,
+.v2-app .v2-nav,
+.v2-app .v2-settings-rail {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+.v2-app aside.v2-side::-webkit-scrollbar,
+.v2-app .v2-nav::-webkit-scrollbar,
+.v2-app .v2-settings-rail::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* One section owns its own height track, so closing a group shrinks every
+   row together and reopening grows them back instead of deleting them.
+   Sections have a 16px vertical gap between them with no internal divider lines. */
+.v2-nav-sec {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-bottom: 16px;
+  border: 0;
+}
+
+.v2-nav-sec:last-child {
+  margin-bottom: 0;
+}
+
+.v2-grp-body {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--motion-duration-160)
+    var(--motion-ease-exit);
+}
+
+.v2-grp-body.is-closed {
+  grid-template-rows: 0fr;
+}
+
+.v2-grp-body__in {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 0;
+  overflow: hidden;
+  visibility: visible;
+  transition: visibility var(--motion-duration-0) var(--motion-ease-linear)
+    var(--motion-duration-0);
+}
+
+.v2-grp-body.is-closed .v2-grp-body__in {
+  visibility: hidden;
+  transition: visibility var(--motion-duration-0) var(--motion-ease-linear)
+    var(--motion-duration-160);
+}
+
+.v2-grp {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 28px;
+  height: 28px;
+  margin: 0 0 2px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--t2);
+  text-align: left;
+  cursor: pointer;
+  transition: color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-grp:hover {
+  color: var(--t1);
+}
+
+.v2-grp svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0.65;
+  transition:
+    transform var(--motion-duration-160) var(--motion-ease-exit),
+    opacity var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-grp:hover svg {
+  opacity: 1;
+}
+
+.v2-grp.closed svg {
+  transform: rotate(-90deg);
+}
+
+.v2-it {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px 0 8px;
+  margin: 0 4px;
+  border-radius: 6px;
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 28px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--motion-duration-150) var(--motion-ease-exit);
+}
+
+/* Linear paints a subtle full-row fill; a pseudo-element keeps the 28px
+   hit area and the icon column alignment. */
+.v2-it::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-150)
+    var(--motion-ease-exit);
+}
+
+.v2-it:hover {
+  color: var(--t1);
+}
+
+.v2-it:hover::before {
+  background: var(--hover);
+}
+
+.v2-it.on {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-it.on::before {
+  /* The active row is the one tinted surface in the rail, so it cannot be
+     mistaken for the search field or a queue band. */
+  background: var(--accent-soft);
+}
+
+/* Keyboard focus stays inside the row and neutral. The legacy global ring
+   paints an accent halo outside the selected fill, which reads as a second
+   border around the current page. */
+.v2-app aside.v2-side :focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: -2px;
+}
+
+.v2-it svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  stroke-width: 1.5;
+  color: var(--t3);
+  transition: color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-it:hover svg {
+  color: var(--t1);
+}
+
+.v2-it.on svg,
+.v2-it.on:hover svg {
+  color: var(--accent);
+}
+
+.v2-it .v2-it__lab {
+  font-size: 13px;
+  line-height: 28px;
+}
+
+.v2-nav button.v2-it {
+  /* A 100% width plus the row's 4px side margins overflowed the rail by 8px,
+     so the right edge was clipped and only the left corners curved. Subtract
+     those margins so the fill lands symmetrically inside the rail. */
+  width: calc(100% - 8px);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+}
+
+.v2-it .n {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  font-weight: 400;
+}
+
+.v2-it .dot {
+  margin-left: auto;
+  /* The 8px dot sits one pixel inside the row's 9px right inset. */
+  margin-right: 1px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+/* Labels settle with the rail instead of riding it at full strength until the
+   sheet is clipped at the window edge. The fade lands before the sheet leaves;
+   returning, the labels ease in with the slide. The hover peek keeps them at
+   full strength because the pointer is reading them. */
+.v2-app aside.v2-side .v2-it .v2-it__lab {
+  transition:
+    opacity var(--motion-duration-160) var(--motion-ease-exit),
+    transform var(--motion-duration-fold) var(--motion-ease-fold);
+}
+
+.v2-app[data-collapsed="1"][data-peek="0"] aside.v2-side .v2-it .v2-it__lab {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.v2-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+}
+
+.v2-foot-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+/* Live chat sits above the account chip and carries the unread count.
+   It keeps the rail's own type: `font: inherit` reset the shorthand, which
+   dropped the 500 weight every other row uses. */
+.v2-chat-btn {
+  width: 100%;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+}
+
+/* Live Chat is a rail row, so its label matches the 500 weight of the other
+   rows. The global button layer forces buttons to 400 with !important; this
+   scoped rule puts the rail row back on the nav's type. */
+.v2-app aside.v2-side .v2-chat-btn,
+.v2-app aside.v2-side .v2-chat-btn .v2-it__lab {
+  font-weight: 500 !important;
+}
+
+.v2-chat-btn.has-unread .n {
+  background: var(--accent);
+  color: var(--panel);
+}
+
+/* Brand row: workspace name, search, and one collapse control. The product
+   mark lives in the account footer, where Linear keeps its own mark. */
+.v2-brand__name {
+  display: block;
+  /* The name is the row's flexible element: it takes whatever the search and
+     collapse controls leave, so a wide rail shows a long workspace name whole
+     and a narrow one ellipsises it instead of pushing the controls out. */
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--t1);
+  font-weight: 500;
+  text-decoration: none;
+  /* Hit area, not layout: the text stays on its row while the target reaches
+     24px. The negative margin cancels the added box height. */
+  padding-block: 3px;
+  margin-block: -3px;
+}
+
+.v2-me__logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+/* The account menu opens upward. Its chevrons sit at the chip's trailing
+   edge, directly under the fullscreen control, instead of under the mark. */
+.v2-me__chev {
+  flex: none;
+  margin-left: auto;
+  color: var(--t3);
+  transition: color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-me:hover .v2-me__chev,
+.v2-me[aria-expanded="true"] .v2-me__chev {
+  color: var(--t1);
+}
+
+/* Collapsed, the row is only wide enough for the mark; the chevrons return
+   with the labels when the rail is peeked open. */
+.v2-app[data-collapsed="1"][data-peek="0"] aside.v2-side .v2-me__chev {
+  display: none;
+}
+
+.v2-me__logo img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.v2-rail-search:focus-visible,
+.v2-chat-btn:focus-visible,
+.v2-drill-back:focus-visible {
+  outline: none;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--line-2, var(--line));
+}
+
+.v2-rail-search {
+  margin: 6px 0 4px;
+}
+
+.v2-settings-rail {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+}
+
+/* Settings keeps the same rail width and its workspace brand: the rail is the
+   only place the workspace is named, so hiding it left the page unnamed. The
+   back link sits under that name and above the search, so the way out is the
+   first control in the catalog. The footer stays anchored below it. */
+.v2-app[data-settings="1"] .v2-nav {
+  margin-top: 8px;
+}
+
+.v2-app[data-settings="1"] .v2-settings-rail-head {
+  padding: 2px 4px 0;
+}
+
+.v2-app[data-settings="1"] .v2-settings-rail-head .v2-settings-back {
+  margin-left: 0;
+}
+
+.v2-settings-rail-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.v2-settings-rail-head .v2-settings-back {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.v2-settings-back {
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--t2);
+}
+
+/* Settings reads as a calm catalog: borderless rows under quiet group
+   labels. The workspace-wide search above is the only search affordance. */
+.v2-settings-rail .v2-grp {
+  min-height: 24px;
+  margin: 14px 0 3px;
+  color: var(--t3);
+  font-size: 12px;
+  font-weight: 450;
+  cursor: default;
+}
+
+.v2-settings-rail .v2-grp:hover {
+  color: var(--t3);
+}
+
+.v2-settings-rail .v2-it:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* The account row shares the nav rows' 16px icon column, 8px gap and 48px
+   label line, so every icon-to-text distance in the rail is the same. */
+.v2-me {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  margin: 0 4px;
+  padding: 0 9px 0 8px;
+  border-radius: 8px;
+  color: var(--t1);
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-me::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: 6px;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-120)
+    var(--motion-ease-exit);
+}
+
+.v2-me:hover::before {
+  background: var(--hover);
+}
+
+/* The rail still changes geometry, but every fade, fill and height step
+   settles immediately for readers who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .v2-app aside.v2-side,
+  .v2-it,
+  .v2-it::before,
+  .v2-me,
+  .v2-me::before,
+  .v2-grp,
+  .v2-grp svg,    .v2-grp-body,
+    .v2-grp-body__in {
+      transition-duration: var(--motion-duration-0-01);
+    }
+
+    .v2-app[data-peek-pinning="1"][data-peek="1"][data-collapsed="0"]
+      aside.v2-side {
+      transition-duration: var(--motion-duration-0-01);
+    }
+
+    .v2-app[data-peek-pinning="1"] .v2-side-peek-scrim {
+      animation-duration: var(--motion-duration-0-01);
+    }
+  }
+
+.v2-me .who {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.v2-me .who b {
+  font-weight: 500;
+}
+
+.v2-me .who span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+main.v2-panel:focus,
+main.v2-panel:focus-visible {
+  outline: none !important;
+}
+
+/* The page column fills the panel. It deliberately has no separate collapsed
+   width: changing its cap at the same moment the panel moved made the page
+   jump before the slide began, and a centred cap let the right edge drift.
+   Filling the panel leaves the right edge fixed while only the left edge
+   travels with the rail. */
+.v2-panel__content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The panel edge is a hairline plus a right/bottom cast. The previous inset
+   1px line and centred casts painted a ~4px dark band down the sidebar at
+   retina scale, which read as a thick left border. Offsetting each cast right
+   by its visible left reach keeps the depth while leaving only the 0.5px ring
+   on the shared rail edge. */
+main.v2-panel {
+  position: absolute;
+  left: var(--side);
+  right: var(--shell-frame-pad);
+  top: var(--shell-frame-pad);
+  bottom: calc(var(--shell-frame-pad) + var(--shell-statusbar-h));
+  /* The panel's ring must paint over the rail at their shared edge. At
+     z-index 2 the rail (3) covered the left half of the ring, which made it
+     look abruptly clipped. The expanded rail stays at 3; the peek sheet and
+     scrim sit at 5. */
+  z-index: 4;
+  background: var(--panel);
+  border: 0;
+  border-radius: 12px;
+  box-shadow:
+    0 0 0 var(--hairline) color-mix(in srgb, var(--panel-edge) var(--panel-hairline, 30%), transparent),
+    2px 1px 2px rgb(var(--panel-shadow-rgb, 21 22 28) / var(--panel-shadow-contact, 0.045)),
+    2px 3px 6px -4px
+      rgb(
+        var(--panel-shadow-rgb, 21 22 28) /
+          calc(var(--panel-shadow-contact, 0.045) * 1.35)
+      ),
+    10px 10px 24px -14px rgb(var(--panel-shadow-rgb, 21 22 28) / var(--panel-shadow-cast, 0.11));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  /* Only a horizontal edge may move when the rail folds. The top, bottom and
+     radius stay fixed, so the wraparound never changes. */
+  transition:
+    left var(--motion-duration-fold) var(--motion-ease-fold),
+    right var(--motion-duration-fold) var(--motion-ease-fold);
+}
+
+.v2-app[data-side="right"] main.v2-panel {
+  left: var(--shell-frame-pad);
+  right: var(--side);
+}
+
+/* Folded: only the left edge moves. The right, top and bottom frame and the
+   card radius stay put, so the wraparound never changes. */
+.v2-app[data-collapsed="1"] main.v2-panel {
+  left: var(--shell-frame-pad);
+  /* While the rail folds, it has to travel over the panel. Lower the panel
+     back under it for the slide; the settled open state above is the one that
+     needs the ring and bottom-left cast painted over the rail. */
+  z-index: 1;
+}
+
+.v2-app[data-side="right"][data-collapsed="1"] main.v2-panel {
+  right: var(--shell-frame-pad);
+}
+
+/* The status bar owns the page actions at the bottom of the shell. */
+.v2-statusbar {
+  display: contents;
+}
+
+@media (min-width: 601px) {
+  .v2-statusbar {
+    position: absolute;
+    left: var(--side);
+    right: var(--shell-frame-pad);
+    bottom: var(--shell-frame-pad);
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--shell-statusbar-h);
+    padding: 0 0 0 16px;
+    /* The bar's left edge follows the panel instead of snapping ahead of it. */
+    transition:
+      left var(--motion-duration-fold) var(--motion-ease-fold),
+      right var(--motion-duration-fold) var(--motion-ease-fold);
+    /* No fill of its own: the status bar stays transparent so the shell's
+       wash runs behind it and the bottom of the frame reads as one piece. */
+    background: transparent;
+    color: var(--t3);
+  }
+
+  /* Desktop has no status actions unless Scout is enabled (Review is a
+     phone shortcut). Without this, the empty 28px bar keeps a blank lip
+     below every page, including the Write action footer. */
+  .v2-app[data-statusbar="off"] {
+    --shell-statusbar-h: 0px;
+  }
+
+  .v2-app[data-statusbar="off"] .v2-statusbar {
+    display: none;
+  }
+
+  .v2-app[data-side="right"] .v2-statusbar {
+    left: var(--shell-frame-pad);
+    right: var(--side);
+  }
+
+  .v2-app[data-collapsed="1"] .v2-statusbar {
+    left: var(--shell-frame-pad);
+  }
+
+  .v2-app[data-side="right"][data-collapsed="1"] .v2-statusbar {
+    left: var(--shell-frame-pad);
+    right: var(--shell-frame-pad);
+  }
+
+  .v2-statusbar__page {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .v2-statusbar .v2-floaters {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    margin-left: auto;
+    flex: none;
+    gap: 2px;
+    /* The bar sits one frame pad above the viewport edge, so an item centered
+       in the bar alone touches the panel's bottom edge: the Scout pill stuck to
+       the top of the bottom gutter and overlapped the panel's corner by 2px on a
+       tablet. Centering in the whole gutter — the bar plus that pad — is half
+       the pad lower, and gives equal space above and below the pill at any
+       height the touch target gives it. */
+    margin-top: var(--shell-frame-pad);
+  }
+
+  .v2-statusbar .v2-fl {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: var(--r);
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    color: var(--t3);
+    font-size: var(--fs-meta);
+    font-weight: 500;
+  }
+
+  .v2-statusbar .v2-fl:hover {
+    background: var(--hover);
+    color: var(--t1);
+  }
+
+  .v2-statusbar .v2-fl.round {
+    width: 28px;
+  }
+
+  .v2-statusbar .v2-fl.on {
+    background: var(--selected);
+    color: var(--t1);
+  }
+}
+
+/* Suppress easing only while resizing an open rail. A fold is a state change:
+   the page edge must slide with the rail instead of snapping across it. */
+body.v2-side-resizing .v2-app:not([data-collapsed="1"]) main.v2-panel,
+body.v2-side-resizing .v2-app:not([data-collapsed="1"]) .v2-statusbar {
+  transition: none;
+}
+
+.v2-app .ib {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  color: var(--t3);
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-app .ib:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-app .av {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--on-accent);
+  flex: none;
+  background: var(--accent);
+}
+
+/* Account / help menus — match mockup .menu */
+.v2-menu {
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 5px;
+  color: var(--t1);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+}
+
+/* One corner menu for identity, help and appearance. Linear lifts this popup
+   with a shadow instead of drawing a box around it. */
+.v2-corner-menu {
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 14px 36px -22px rgba(0, 0, 0, 0.22);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  transform-origin: left bottom;
+  animation: v2-menu-in var(--motion-duration-120) var(--ease) both;
+}
+
+[data-theme="dark"] .v2-corner-menu {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.34), 0 14px 36px -22px rgba(0, 0, 0, 0.5);
+}
+
+.v2-corner-menu .v2-menu__mi {
+  height: 32px;
+}
+
+.v2-menu__whats {
+  padding: 5px 8px 4px;
+}
+
+.v2-menu__label {
+  display: block;
+  padding: 7px 0 4px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-menu__feed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-left: 13px;
+}
+
+.v2-menu__feed::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 7px;
+  bottom: 7px;
+  border-left: 1px dashed var(--line-2);
+}
+
+.v2-menu__feed-item {
+  position: relative;
+  display: block;
+  padding: 5px 0;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.v2-menu__feed-item::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--t3);
+}
+
+.v2-menu__feed-item:hover {
+  color: var(--t1);
+}
+
+.v2-menu__feed-item.is-all {
+  color: var(--t3);
+}
+
+.v2-menu__feed-item:focus-visible {
+  outline: 1px solid var(--line-2);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@keyframes v2-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.v2-menu hr {
+  border: 0;
+  border-top: var(--hairline) solid var(--line);
+  margin: 4px 0;
+}
+
+.v2-menu__mi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.v2-menu__mi:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-menu__mi:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.v2-menu__mi.danger {
+  color: var(--bad);
+}
+
+.v2-menu__mi kbd {
+  margin-left: auto;
+  /* V1 index.css sets `code, kbd { font-family: var(--font-mono) !important }`;
+     the mockup's menus use the UI face for shortcut hints. */
+  font-family: var(--font) !important;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--t4);
+}
+
+.v2-menu__theme {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 6px 6px 7px;
+  padding: 3px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--rail-2);
+  isolation: isolate;
+}
+
+/* One thumb parks behind the active option and slides between the three
+   columns, instead of each button painting its own hover fill. It owns a
+   view-transition-name, so a theme click moves it as part of the same
+   viewport transition as the palette instead of waiting for that transition
+   to finish. */
+.v2-menu__theme__thumb {
+  position: absolute;
+  z-index: 0;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border: 0;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.03);
+  pointer-events: none;
+  transform: translateX(0);
+  view-transition-name: prose-theme-thumb;
+}
+
+.v2-menu__theme.is-dark .v2-menu__theme__thumb {
+  transform: translateX(100%);
+}
+
+.v2-menu__theme.is-system .v2-menu__theme__thumb {
+  transform: translateX(200%);
+}
+
+/* `reading` is a Settings palette, not one of these three options. */
+.v2-menu__theme.is-reading .v2-menu__theme__thumb {
+  opacity: 0;
+}
+
+.v2-menu__theme button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--d1) var(--ease);
+}
+
+.v2-menu__theme button:not(.on):hover {
+  background: transparent;
+  color: var(--t1);
+}
+
+.v2-menu__theme button.on {
+  background: transparent;
+  color: var(--t1);
+}
+
+.v2-menu__theme button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* A theme swap is one viewport snapshot cross-fade, so the rail, the canvas
+   and every panel are painted from the same instant. */
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(prose-theme-thumb),
+::view-transition-old(prose-theme-thumb),
+::view-transition-new(prose-theme-thumb) {
+  animation-duration: var(--motion-duration-220);
+  animation-timing-function: var(--ease);
+}
+
+/* Centred sheet used by the shortcuts list. The scrim's colour and fade live
+   on .v2-scrim::before in ui.css so both overlays share one backdrop. */
+.v2-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: 24px;
+}
+
+.v2-sheet {
+  position: relative;
+  width: min(420px, 100%);
+  max-height: min(560px, calc(100vh - 48px));
+  overflow: auto;
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 14px 16px 16px;
+  color: var(--t2);
+  font-family: var(--font);
+  font-size: var(--fs-body);
+}
+
+.v2-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-sheet__head b {
+  font-size: var(--fs-em);
+  font-weight: 500;
+  color: var(--t1);
+}
+
+.v2-sheet__head .ghost {
+  margin-left: auto;
+}
+
+.v2-sheet__grp {
+  margin: 14px 0 4px;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-sheet__row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 28px;
+}
+
+.v2-sheet__row span {
+  color: var(--t2);
+}
+
+.v2-sheet__row kbd {
+  margin-left: auto;
+  font-family: var(--font) !important;
+  font-size: 11px;
+  color: var(--t4);
+}
+
+.v2-search-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  z-index: 90;
+  display: grid;
+  place-items: start center;
+  padding-top: min(18vh, 120px);
+}
+
+.v2-search {
+  width: min(560px, calc(100vw - 32px));
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+}
+
+.v2-search__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.v2-search__bar input {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-lead);
+}
+
+.v2-search__body {
+  max-height: min(50vh, 360px);
+  overflow: auto;
+  padding: 8px;
+}
+
+.v2-search__empty {
+  margin: 12px 8px;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+
+.v2-search__gt {
+  padding: 8px 8px 4px;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-search__row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-search__row:hover,
+.v2-search__row.on {
+  background: var(--hover);
+}
+
+.v2-search__row:focus-visible {
+  outline: none;
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--line-2, var(--line));
+}
+
+/* Problem rows: monospace ID, typeset statement, then metadata chips. */
+.v2-search__row .v2-search__code {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--t2);
+  flex: none;
+}
+
+.v2-search__preview {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--t1);
+}
+
+.v2-search__preview .katex {
+  font-size: 1em;
+}
+
+.v2-search__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+
+.v2-search__chip {
+  display: inline-flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 6px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--t3);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.v2-search__stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--t3);
+}
+
+.v2-search__stage i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+}
+
+/* A current-page match stays in its type group and carries this marker. */
+.v2-search__onpage {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 17px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--selected);
+  color: var(--t2);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.v2-search__bar input {
+  font-size: 15px;
+  outline: none;
+  box-shadow: none;
+}
+
+/* Focus belongs to the bar, not to the text box inside it. The dialog is
+   portaled to <body>, outside `.v2-app`, so the v2 focus ring never reaches
+   it; the legacy global `:focus-visible` rule in styles/base.css does, and it
+   is `!important`. Override it the same way `main.v2-panel` already does. */
+.v2-search__bar input:focus,
+.v2-search__bar input:focus-visible {
+  outline: none !important;
+  box-shadow: none;
+}
+
+.v2-search__bar:focus-within {
+  border-bottom-color: var(--accent);
+  box-shadow: inset 0 -1px 0 var(--accent-ring-color);
+}
+
+.v2-search__bar:focus-within > svg:first-child {
+  color: var(--accent);
+}
+
+/* The whole dialog is portaled outside `.v2-app`, so the legacy global ring
+   would box every control in it. Each one already paints its own focus state
+   (row tint, inset hairline, accent select border). */
+.v2-search :focus-visible {
+  outline: none !important;
+}
+
+.v2-search__row em {
+  font-style: normal;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* ── Global search: Discord-inspired filter rail ───────────────────────────
+   The search surface has three states under the query bar: discovery (filters
+   and history), a focused picker, or the live result projection. Keep the
+   body as the single scroll container so the dialog never pushes its footer
+   below the viewport. */
+.v2-search {
+  width: min(720px, calc(100vw - 32px));
+  max-height: min(78vh, 760px);
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-search__bar {
+  flex: none;
+  gap: 8px;
+  padding: 13px 12px 13px 16px;
+}
+
+.v2-search__bar input {
+  min-width: 0;
+}
+
+.v2-search__bar input::placeholder {
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__busy {
+  flex: none;
+  color: var(--t4, var(--t3));
+  font-size: 13px;
+}
+
+.v2-search__filterbtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: background var(--motion-duration-140) var(--ease),
+    color var(--motion-duration-140) var(--ease);
+}
+
+.v2-search__filterbtn:hover,
+.v2-search__filterbtn.on,
+.v2-search__filterbtn[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-search__filterbtn:focus-visible,
+.v2-search__filter:focus-visible,
+.v2-search__icon-button:focus-visible,
+.v2-search__filter-row:focus-visible,
+.v2-search__history-row:focus-visible,
+.v2-search__option:focus-visible,
+.v2-search__active-chip:focus-visible,
+.v2-search__active-clear:focus-visible,
+.v2-search__text-button:focus-visible,
+.v2-search__button:focus-visible,
+button.v2-search__gt:focus-visible {
+  outline: none !important;
+  background: var(--hover);
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.v2-search__filterbtn-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.v2-search__icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.v2-search__icon-button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-search__close {
+  margin-left: -2px;
+}
+
+.v2-search__body {
+  flex: 1;
+  min-height: 0;
+  max-height: min(60vh, 560px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px 8px;
+}
+
+.v2-search__body.is-sheet {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Editing filters no longer throws the results away. The sheet docks beside
+   the list, which keeps its rows and scrolls on its own. */
+.v2-search__body.is-split {
+  flex-direction: row;
+}
+
+.v2-search__results-pane {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 8px 8px;
+}
+
+.v2-search__body.is-split .v2-search__sheet {
+  flex: 0 0 300px;
+  min-width: 0;
+  border-left: var(--hairline) solid var(--line);
+}
+
+.v2-search__active-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 12px 2px;
+  flex: none;
+}
+
+.v2-search__active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--selected);
+  color: var(--t1);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.v2-search__active-chip:hover {
+  background: var(--hover);
+}
+
+.v2-search__active-chip em {
+  color: var(--t3);
+  font-style: normal;
+}
+
+.v2-search__active-chip svg {
+  margin-left: 1px;
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__active-clear {
+  height: 22px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t4, var(--t3));
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.v2-search__active-clear:hover {
+  background: var(--hover);
+  color: var(--t2);
+}
+
+/* ── Search filters in the header ─────────────────────────────────────────
+   Filters sit in the dialog header, above the list: a dropdown per facet and
+   a topic field. Choosing a value never covers the results, and a filter can
+   stand on its own as a browse query. */
+.v2-search__bar {
+  border-bottom: 0;
+}
+
+.v2-search__filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  flex: none;
+  padding: 0 12px 9px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-search__filterwrap {
+  position: relative;
+}
+
+.v2-search__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--t2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background var(--motion-duration-140) var(--ease),
+    border-color var(--motion-duration-140) var(--ease),
+    color var(--motion-duration-140) var(--ease);
+}
+
+.v2-search__filter:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-search__filter.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.v2-search__filter-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-search__filter em {
+  color: var(--t4, var(--t3));
+  font-style: normal;
+}
+
+.v2-search__filter.on em {
+  color: var(--accent);
+}
+
+.v2-search__filter > svg {
+  flex: none;
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__filter.on > svg {
+  color: var(--accent);
+}
+
+.v2-search__popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 4;
+  width: max(200px, 100%);
+  max-height: 236px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+
+.v2-search__popover .v2-search__option {
+  min-height: 34px;
+  padding: 5px 8px;
+}
+
+.v2-search__topic {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--t4, var(--t3));
+  transition: border-color var(--motion-duration-140) var(--ease);
+}
+
+.v2-search__topic:focus-within {
+  border-color: var(--accent);
+}
+
+.v2-search__topic input {
+  width: auto;
+  min-width: 6ch;
+  max-width: 16ch;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: 11px;
+}
+
+.v2-search__topic input::placeholder {
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__history {
+  padding: 2px 2px 6px;
+}
+
+@media (max-width: 600px) {
+  .v2-search__filters {
+    gap: 4px;
+    padding: 0 8px 8px;
+  }
+
+  .v2-search__filter-text {
+    max-width: 104px;
+  }
+
+}
+
+.v2-search__menu {
+  padding: 2px 4px 8px;
+}
+
+.v2-search__filter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-search__filter-row:hover {
+  background: var(--hover);
+}
+
+.v2-search__filter-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--t3);
+}
+
+.v2-search__filter-row.on .v2-search__filter-icon {
+  color: var(--accent);
+}
+
+.v2-search__filter-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.v2-search__filter-copy strong {
+  color: var(--t1);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.v2-search__filter-copy small {
+  overflow: hidden;
+  color: var(--t3);
+  font-size: 11.5px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-search__filter-row > svg {
+  flex: none;
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__rule {
+  height: 1px;
+  margin: 9px 10px 3px;
+  background: var(--line);
+}
+
+.v2-search__history-head {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 6px 2px 10px;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.v2-search__history-head .v2-search__icon-button {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+}
+
+.v2-search__history-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-search__history-row:hover {
+  background: var(--hover);
+}
+
+.v2-search__history-row > svg {
+  flex: none;
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__history-query {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t2);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-search__history-tokens {
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.v2-search__history-tokens em {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--selected);
+  color: var(--t3);
+  font-size: 9.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.v2-search__history-empty {
+  margin: 2px 10px 8px;
+  color: var(--t4, var(--t3));
+  font-size: 11.5px;
+}
+
+.v2-search__subhead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 45px;
+  padding: 8px 12px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-search__subhead b {
+  color: var(--t1);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.v2-search__subhead .v2-search__icon-button:last-child {
+  margin-left: auto;
+}
+
+.v2-search__options {
+  padding: 5px 4px 10px;
+}
+
+.v2-search__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-search__option:hover,
+.v2-search__option.on {
+  background: var(--hover);
+}
+
+.v2-search__option > svg {
+  flex: none;
+  color: var(--accent);
+}
+
+.v2-search__option-avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--selected);
+  color: var(--t3);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.v2-search__option-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--t3);
+}
+
+.v2-search__option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.v2-search__option-copy span {
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-search__option-copy small {
+  overflow: hidden;
+  color: var(--t4, var(--t3));
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-search__sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.v2-search__sheet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px 16px;
+}
+
+.v2-search__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v2-search__field-label {
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.v2-search__field-help {
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-search__field select,
+.v2-search__input-wrap input {
+  width: 100%;
+  height: 36px;
+  margin-top: 4px;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--t1);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.v2-search__field select:focus,
+.v2-search__input-wrap input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.v2-search__input-wrap {
+  position: relative;
+}
+
+.v2-search__input-wrap > svg {
+  position: absolute;
+  top: 50%;
+  left: 10px;
+  z-index: 1;
+  color: var(--t4, var(--t3));
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.v2-search__input-wrap input {
+  padding-left: 31px;
+}
+
+.v2-search__sheet-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  padding: 11px 14px;
+  border-top: var(--hairline) solid var(--line);
+  background: var(--raised);
+}
+
+.v2-search__footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-search__text-button {
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.v2-search__text-button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-search__button {
+  height: 30px;
+  padding: 0 11px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.v2-search__button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-search__button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-search__button.primary:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  filter: brightness(1.06);
+}
+
+.v2-search__empty-state {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 8px 0;
+}
+
+.v2-search__empty-state .v2-search__empty {
+  margin: 8px 0;
+}
+
+.v2-search__gt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-search__gt-count {
+  color: var(--t4, var(--t3));
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 400;
+}
+
+/* Group headers collapse their section; the chevron turns, the count stays. */
+button.v2-search__gt {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.v2-search__gt:hover {
+  color: var(--t1);
+}
+
+button.v2-search__gt:focus-visible {
+  outline: none !important;
+  border-radius: 6px;
+}
+
+.v2-search__gt-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.v2-search__gt-label svg {
+  flex: none;
+  color: var(--t4, var(--t3));
+  transition: transform var(--motion-duration-140) var(--ease);
+}
+
+.v2-search__gt-label svg.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+.v2-search__author {
+  color: var(--t4, var(--t3));
+  font-size: 10px;
+}
+
+.v2-search__plain-label {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--t1);
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Command rows are one line: glyph, label with a quiet hint, then the
+   current-state check or shortcut. Result rows keep their stacked preview. */
+.v2-search__row.is-command {
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 7px 9px;
+}
+
+.v2-search__cmd-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 23px;
+  height: 23px;
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--t2);
+}
+
+.v2-search__cmd-icon .v2-nav-orb,
+.v2-search__cmd-icon .v2-thinking-orb-fallback {
+  color: var(--accent);
+}
+
+.v2-search__cmd-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.v2-search__cmd-copy em {
+  font-size: 10.5px;
+  color: var(--t4, var(--t3));
+}
+
+.v2-search__cmd-kbd {
+  flex: none;
+  margin-left: auto;
+  color: var(--t4, var(--t3));
+  font-family: var(--font);
+  font-size: 10.5px;
+}
+
+.v2-search__cmd-check {
+  flex: none;
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.v2-search__cmd-check + .v2-search__cmd-kbd {
+  margin-left: 6px;
+}
+
+@media (pointer: coarse) {
+  .v2-search__filterbtn,
+  .v2-search__icon-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .v2-search__filter,
+  .v2-search__topic,
+  .v2-search__active-chip,
+  .v2-search__active-clear,
+  .v2-search__text-button,
+  .v2-search__button {
+    min-height: 44px;
+  }
+
+  .v2-search__filter-row,
+  .v2-search__history-row,
+  .v2-search__option,
+  .v2-search__row,
+  button.v2-search__gt {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  .v2-search {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 24px);
+  }
+
+  .v2-search-scrim {
+    padding-top: 12px;
+  }
+
+  .v2-search__bar {
+    gap: 5px;
+    padding: 10px 8px 10px 12px;
+  }
+
+  .v2-search__body {
+    max-height: none;
+  }
+
+  /* Too narrow to hold two panes: the sheet takes the dialog on phones. */
+  .v2-search__body.is-split .v2-search__results-pane {
+    display: none;
+  }
+
+  .v2-search__body.is-split .v2-search__sheet {
+    flex: 1;
+    border-left: 0;
+  }
+
+  .v2-search__menu {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .v2-search__filter-row {
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .v2-search__history-row {
+    align-items: flex-start;
+  }
+
+  .v2-search__history-query {
+    flex: 1;
+    white-space: normal;
+  }
+
+  .v2-search__history-tokens {
+    width: 100%;
+    margin-left: 23px;
+    justify-content: flex-start;
+  }
+
+  .v2-search__sheet-body {
+    gap: 14px;
+  }
+
+  .v2-search__sheet-footer {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .v2-search__footer-actions {
+    width: 100%;
+  }
+
+  .v2-search__footer-actions .v2-search__button {
+    flex: 1;
+  }
+
+  .v2-search__text-button {
+    align-self: flex-start;
+  }
+}
+
+.v2-app .v2-hdr {
+  height: var(--shell-header-h);
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px 0 16px;
+  border-bottom: var(--hairline) solid var(--line);
+  /* The header carries both the theme cross-fade and the fold clearance.
+     Keep the clearance on the panel's 319ms fold beat so the title rides the
+     collapsing panel instead of jumping to its new inset first. */
+  transition:
+    padding-left var(--motion-duration-fold) var(--motion-ease-fold),
+    background-color var(--motion-duration-160) var(--motion-ease-exit),
+    color var(--motion-duration-160) var(--motion-ease-exit),
+    border-color var(--motion-duration-160) var(--motion-ease-exit);
+}
+
+@media (min-width: 601px) {
+  /* The fold sits 8px in and is 28px wide; 52px leaves a 16px gap to the title. */
+  .v2-app[data-collapsed="1"] .v2-hdr {
+    padding-left: 52px;
+  }
+
+  /* Page-owned top bars live outside .v2-hdr. Give their first control the
+     same 52px inset so a page title can never paint under the fixed fold. */
+  .v2-app :is(
+    .v2-exam-head__inner,
+    .v2-drafts__head,
+    .v2-draft-editor__head,
+    .v2-exam-take__top
+  ) {
+    transition: padding-left var(--motion-duration-fold) var(--motion-ease-fold);
+  }
+
+  .v2-app[data-collapsed="1"] :is(
+    .v2-exam-head__inner,
+    .v2-drafts__head,
+    .v2-draft-editor__head,
+    .v2-exam-take__top
+  ) {
+    padding-left: 52px;
+  }
+}
+
+.v2-crumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--t3);
+  /* A page that clears the fold control on the crumb instead of the header
+     must ease that clearance on the panel's beat too, or the title steps
+     sideways first and then rides the panel back. */
+  transition: padding-left var(--motion-duration-fold) var(--motion-ease-fold);
+}
+
+/* Tablet touch mode gives every anchor a 32px min-height. A block link places
+   its single text line at the top of that box, so a breadcrumb link floats a
+   few pixels above the title beside it. Center the line in the touch target. */
+.v2-crumb a {
+  display: inline-flex;
+  align-items: center;
+}
+
+.v2-crumb b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-hdr__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.v2-hdr .r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-hdr-new-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-hdr-new-btn:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-hdr-new-btn:focus-visible {
+  outline: 2px solid var(--focus, #2774ae);
+  outline-offset: 1px;
+}
+
+.v2-floaters {
+  position: fixed;
+  right: var(--shell-floaters-offset);
+  bottom: var(--shell-floaters-offset);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  z-index: 8;
+}
+
+.v2-fl {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--float);
+  color: var(--t1);
+  font-weight: 500;
+  cursor: pointer;
+  appearance: none;
+}
+
+.v2-fl.round {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+  color: var(--t2);
+}
+
+.v2-fl kbd {
+  margin-left: 2px;
+  font: 400 11px var(--font);
+  color: var(--t4);
+}
+
+.v2-fl.on {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.v2-fl.on kbd {
+  color: var(--t3);
+}
+
+.v2-page {
+  flex: 1;
+  min-height: 0;
+  /* The page scrolls vertically only. `overflow: auto` here used to let a
+     diagonal trackpad gesture pan the whole page sideways, even when no
+     horizontal scrollbar was visible. Keep the horizontal overscroll for the
+     browser, though: macOS uses it for the Back/Forward trackpad swipe.
+
+     No vertical `overscroll-behavior` here: nested scrollers that each carry
+     one make Chrome swallow the wheel gesture entirely once the page is
+     zoomed (issues.chromium.org/485292570). The fixed shell already keeps the
+     gesture from reaching a document scroller. */
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.v2-home {
+  /* Mockup .hub: absolute center, 560px wide */
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  width: min(560px, calc(100% - 48px));
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0;
+}
+
+.v2-home h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 450;
+  line-height: 42px;
+  color: var(--t1);
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.v2-home .sub {
+  margin: 6px 0 0;
+  font-size: var(--fs-lead);
+  color: var(--t3);
+  text-align: center;
+}
+
+.v2-ask {
+  margin-top: 18px;
+  width: 100%;
+  border: var(--hairline) solid var(--edge-line);
+  background: var(--raised);
+  border-radius: var(--r-lg);
+  box-shadow: var(--float);
+  padding: 14px 14px 10px 18px;
+}
+
+.v2-home .v2-tasks {
+  margin-top: 20px !important;
+  width: min(360px, 100%) !important;
+  max-width: 360px !important;
+  align-self: center;
+}
+
+.v2-home .ghost[aria-label="Customize home"] {
+  align-self: center;
+  margin-top: 28px;
+}
+
+.v2-ask .ph {
+  font-size: var(--fs-lead);
+  color: var(--t4);
+  height: 28px;
+}
+
+.v2-ask .row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.v2-send {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--on-ink);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .v2-app {
+    --fs-page-title: 18px;
+    /* Make fixed children (phone drawer, Scout sheet, Scout button) use the
+       measured shell height, not a stale fullscreen layout viewport. */
+    transform: translateZ(0);
+  }
+
+  .v2-app aside.v2-side,
+  .v2-app[data-side="right"] aside.v2-side {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: auto;
+    width: min(280px, calc(100vw - 48px));
+    /* The rail's width clamp above still applies here unless both bounds are
+       released; without this the phone sheet stayed at the desktop 236px. */
+    min-width: 0;
+    max-width: none;
+    /* The drawer leaves the panel edge the way the desktop preview sheet does:
+       a curved right edge instead of a full-height rectangle. */
+    border-radius: 0 12px 12px 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 10px;
+    background: var(--side-wash);
+    z-index: 20;
+    transform: translateX(-110%);
+    visibility: hidden;
+    overscroll-behavior: contain;
+    transition:
+      transform var(--motion-duration-layout) var(--motion-ease-layout),
+      visibility var(--motion-duration-0) var(--motion-ease-linear)
+        var(--motion-duration-layout);
+  }
+
+  /* The menu control and the workspace row share one phone header line. When
+     the sheet is open the control sits inside the sheet instead of floating
+     above it as a second panel tile. */
+  .v2-app[data-mobile-open="1"] .v2-mobile-nav-toggle {
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    left: 8px;
+    width: 44px;
+    height: 44px;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--t2);
+  }
+
+  .v2-app[data-mobile-open="1"] .v2-mobile-nav-toggle:hover {
+    background: transparent;
+  }
+
+  .v2-app aside.v2-side .v2-brand {
+    height: 44px;
+    padding-left: 52px;
+  }
+
+  .v2-app aside.v2-side .v2-brand__name:focus-visible {
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  .v2-app[data-mobile-open="1"] aside.v2-side {
+    transform: translateX(0);
+    visibility: visible;
+    transition-delay: var(--motion-duration-0);
+    overflow-y: auto;
+  }
+
+  /* The drawer is the desktop rail, denser: the phone used to force 48px rows
+     on a list the desktop runs at 28px, so ten destinations plus three group
+     labels needed most of a small phone's height. 32px keeps the row a
+     comfortable target while giving back a third of the list. */
+  .v2-app aside.v2-side .v2-it {
+    height: 32px;
+    min-height: 32px;
+    line-height: 32px;
+  }
+
+  .v2-app aside.v2-side .v2-grp {
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+  }
+
+  .v2-app aside.v2-side .v2-me {
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .v2-app aside.v2-side .v2-nav-sec {
+    margin-bottom: 10px;
+  }
+
+  /* Keep collapse toggle available */
+
+  .v2-app main.v2-panel,
+  .v2-app[data-side="right"] main.v2-panel,
+  .v2-app[data-collapsed="1"] main.v2-panel,
+  .v2-app[data-side="right"][data-collapsed="1"] main.v2-panel {
+    inset: 0;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .v2-mobile-nav-toggle {
+    position: fixed;
+    top: 0;
+    left: 4px;
+    z-index: 22;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    color: var(--t2);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .v2-mobile-nav-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    border: 0;
+    background: var(--scrim);
+  }
+
+  .v2-app .v2-hdr {
+    height: var(--shell-phone-header-h);
+    padding-left: 52px;
+    padding-right: 18px;
+    border-bottom: 0;
+    min-width: 0;
+  }
+
+  /* The phone menu is 48px wide and sits at x=4. Page-owned top bars use the
+     same 56px inset as the Exams head, leaving a 4px gap instead of tucking
+     text under the menu. The Home body does not: the button is fixed to the
+     48px header band, so the queue column scrolls beneath it and any inset
+     there was only lost width. */
+  .v2-app :is(
+    .v2-exam-head__inner,
+    .v2-drafts__head,
+    .v2-draft-editor__head,
+    .v2-exam-take__top
+  ) {
+    padding-left: 56px;
+  }
+
+  .v2-app .v2-exam-overall {
+    width: auto;
+    margin-left: 56px;
+    margin-right: 16px;
+  }
+
+  .v2-app .v2-hdr--hub {
+    height: var(--shell-phone-header-h);
+  }
+
+  .v2-app .v2-hdr--hub {
+    display: flex;
+  }
+
+  /* Phone utilities: keep one primary action in the bar and move the rest
+     into the page's own menu. */
+  .v2-hide-phone {
+    display: none !important;
+  }
+
+  .v2-only-phone {
+    display: inline-flex !important;
+  }
+
+  .v2-app .v2-hdr {
+    gap: 4px;
+    padding-right: 6px;
+  }
+
+  .v2-app .v2-crumb {
+    min-width: 0;
+  }
+
+  .v2-app .v2-crumb b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 2.2em;
+    font-size: var(--fs-page-title);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+
+  .v2-app .v2-hdr .r {
+    flex: none;
+    gap: 4px;
+  }
+
+  .v2-app .v2-hdr .btn {
+    height: 48px;
+    padding: 0 10px;
+    font-size: var(--fs-meta);
+  }
+
+  .v2-app .v2-hdr .ib,
+  .v2-app .v2-hdr .ghost,
+  .v2-app .v2-hdr .seg button {
+    min-width: 48px;
+    min-height: 48px;
+  }
+
+  .v2-floaters {
+    right: var(--shell-floaters-phone-right);
+    bottom: var(--shell-floaters-phone-bottom);
+  }
+
+  .v2-fl {
+    height: 44px;
+    border-radius: 22px;
+  }
+
+  .v2-fl.round {
+    width: 44px;
+    border-radius: 22px;
+  }
+
+  .v2-fl--scout kbd {
+    display: none;
+  }
+
+  .v2-home h1 {
+    font-size: 24px;
+    line-height: 32px;
+  }
+
+  .v2-home .sub {
+    display: none;
+  }
+}
+
+.v2-only-phone {
+  display: none;
+}
+
+.v2-placeholder {
+  padding: 28px 32px;
+  color: var(--t3);
+  font-size: var(--fs-body);
+}
+
+.v2-placeholder h1 {
+  color: var(--t1);
+  font-size: var(--fs-title);
+  font-weight: 450;
+  margin: 0 0 8px;
+}
+
+/* Help menu — mockup anchor, not the trigger's rect. */
+.v2-help-menu {
+  position: fixed;
+  left: var(--shell-help-left);
+  bottom: var(--shell-help-bottom);
+  z-index: 100;
+  width: 250px;
+  transform-origin: left bottom;
+}
+
+/* The menu used to vanish on the same frame as an outside click. It now
+   finishes its rise in reverse before the portal unmounts. */
+.v2-menu.is-closing {
+  animation: v2-menu-out var(--motion-duration-180) var(--ease) forwards;
+  pointer-events: none;
+}
+
+@keyframes v2-menu-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+}
+
+/* Focused sidebar modes — editor drafts and review queue use the rail as
+   their working list, matching v6-write and v6-review-work. */
+.v2-side-empty {
+  display: block;
+  padding: 6px 8px;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+.v2-focused-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 8px 6px;
+  color: var(--t1);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.v2-focused-head a:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+}
+.v2-focused-head .ib {
+  margin-left: auto;
+  width: 24px;
+  height: 24px;
+}
+.v2-side .v2-it .n {
+  margin-left: auto;
+}
+
+/* The shell markup carries both desktop and phone controls; only one set may render. */
+.v2-app .v2-only-phone { display: none !important; }
+@media (max-width: 600px) {
+  .v2-app .v2-only-phone { display: inline-flex !important; }
+  .v2-app .v2-hide-phone { display: none !important; }
+}
+
+/* Focused blind-review rail: the queue is the page header. */
+/* Brand remains visible across all modes including blind review */
+.v2-app:has(.v2-blind) .v2-side {
+  padding-top: 6px;
+}
+
+/* Contact fields keep the mock's two-column field grid. */
+.v2-contact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* The detail pane is the desktop destination; only the phone needs a back control. */
+.v2-app .v2-inbox-back { display: none; }
+@media (max-width: 600px) {
+  .v2-app .v2-inbox-back { display: inline-flex; }
+}
+
+
+/* Drill desks retain the universal sidebar and left alignment. */
+
+/* Browse inherits the selected theme's tokens; OS dark mode must not override
+   an explicit light or reading theme. */
+
+.v2-home:has(.v2-setup) { top: calc(45% + 130px); }
+
+.v2-home:has(.v2-setup) .v2-setup { margin-top: 11px; }
+
+.v2-app .v2-inbox-actions .ib { display: inline-flex; }
+.v2-contact-form select { appearance: none; -webkit-appearance: none; background-image: none; }
+.v2-contact-form textarea { min-height: 132px; }
+
+/* ── Workspace Trigger & Popover Menu ── */
+.v2-ws-trigger {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--hover);
+  padding: 3px 8px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  color: var(--t1);
+  font: inherit;
+  font-weight: 500;
+  font-size: var(--fs-body);
+  max-width: 140px;
+  text-align: left;
+  transition: background var(--motion-duration-140) var(--motion-ease-curve-cubic-bezier-0-0-0-2-1),
+    border-color var(--motion-duration-140) var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+}
+
+.v2-ws-trigger:hover,
+.v2-ws-trigger[aria-expanded="true"] {
+  background: var(--panel);
+  border-color: var(--line);
+}
+
+.v2-ws-trigger .chevron-icon {
+  color: var(--t3);
+  transition: transform var(--motion-duration-140) var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+}
+
+.v2-ws-trigger[aria-expanded="true"] .chevron-icon {
+  transform: rotate(180deg);
+}
+
+.v2-ws-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-ws-menu {
+  position: absolute;
+  top: 46px;
+  left: 8px;
+  width: 240px;
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 50;
+  padding: 6px;
+  animation: pop var(--d2) var(--ease) both;
+}
+
+.v2-ws-menu__head {
+  padding: 8px 10px 10px;
+  border-bottom: var(--hairline) solid var(--line);
+  margin-bottom: 4px;
+}
+
+.v2-ws-menu__head-title {
+  font-weight: 500;
+  color: var(--t1);
+  font-size: var(--fs-body);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.v2-ws-menu__badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.v2-ws-menu__code {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--t3);
+  font-family: var(--mono);
+}
+
+.v2-ws-menu__copy-btn {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+.v2-ws-menu__copy-btn:hover {
+  background: var(--hover);
+}
+
+.v2-ws-menu__item {
+  width: 100%;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--d1) var(--ease), color var(--d1) var(--ease);
+}
+
+.v2-ws-menu__item:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-ws-menu__item svg {
+  color: var(--t3);
+  flex: none;
+}
+
+.v2-ws-menu__item:hover svg {
+  color: var(--t1);
+}
+
+.v2-ws-menu__sep {
+  height: 1px;
+  background: var(--line);
+  margin: 4px 0;
+}
+
+/* ── Drill-in sidebar navigation ── */
+.v2-brand--drill {
+  padding-left: 0;
+}
+
+.v2-drill-back {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--d1) var(--ease);
+}
+
+.v2-drill-back:hover {
+  background: var(--hover);
+}
+
+.v2-drill-back svg {
+  color: var(--t3);
+}
+
+/* ── Frame: a real resize separator ────────────────────────────────────── */
+
+.v2-resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--side) - 4px);
+  width: 8px;
+  /* Above the panel so the 4px that crosses its edge still belongs to the
+     resize handle; otherwise the raised panel would eat half the strip. */
+  z-index: 5;
+  /* The 8px strip is draggable and keyboard-resizable. The native resize
+     cursor is the affordance that tells the pointer the edge moves. */
+  cursor: col-resize;
+  background: transparent;
+  touch-action: none;
+}
+
+.v2-app[data-side="right"] .v2-resize {
+  left: auto;
+  right: calc(var(--side) - 4px);
+}
+
+.v2-app[data-collapsed="1"] .v2-resize {
+  display: none;
+}
+
+/* The peek sheet can be measured too: its right edge is the width handle, so
+   the rail can be resized without pinning it open first. Match the sheet's
+   header offset instead of extending a handle above its rounded corner. */
+.v2-app[data-collapsed="1"][data-peek="1"] .v2-resize {
+  display: block;
+  top: calc(var(--shell-frame-pad) + var(--shell-header-h));
+  bottom: 0;
+  z-index: 55;
+}
+
+/* The resize hint belongs to the rail, not to the handle under the pointer.
+   Painting it on the sheet means it rides the same transform and width as the
+   edge, so a rail reopening from collapsed cannot leave the line out ahead of
+   the edge it is supposed to mark. It is a short 40% segment, one pixel wide,
+   centred on the hand and faded at both ends: a grab cue, never a full-height
+   divider cutting the workspace in two. The pointer handler clamps its start
+   (in pixels) to the panel's straight edges, so near the top and bottom it
+   stops at the rounded frame instead of running into the gutter. */
+.v2-app aside.v2-side::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: var(--resize-hint-top, 30%);
+  height: 40%;
+  width: 1px;
+  /* Pure black on light, pure white on dark: a hint has no colour of its own. */
+  background: var(--split-line);
+  opacity: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 50%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 50%,
+    transparent 100%
+  );
+  /* Leaving is immediate: 160ms of ease-out left a visible ghost hanging over
+     the edge after the pointer had already moved on. Arriving stays soft. */
+  transition: opacity var(--motion-duration-100) var(--motion-ease-linear);
+}
+
+.v2-app[data-side="right"] aside.v2-side::after {
+  right: auto;
+  left: 0;
+}
+
+.v2-app[data-resize-hover="1"] aside.v2-side::after,
+.v2-app[data-resizing="1"] aside.v2-side::after {
+  opacity: 1;
+  background: var(--accent);
+  transition-duration: var(--motion-duration-160);
+}
+
+/* Keyboard focus keeps a cue, but a mouse click must not leave the line
+   pinned after the hand has moved away. `:focus-visible` separates the two. */
+.v2-app[data-resize-focus="1"]:has(.v2-resize:focus-visible) aside.v2-side::after {
+  opacity: 0.8;
+  background: var(--accent);
+}
+
+/* Suppress hairline completely when collapsed so no darkened line remains */
+.v2-app[data-collapsed="1"] aside.v2-side::after,
+.v2-app[data-collapsed="1"] .v2-resize {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+.v2-resize:focus-visible {
+  /* The brighter centre of the fading hairline is the focus cue. A full-height
+     accent outline is exactly the hard edge this chrome is meant to avoid. */
+  outline: none !important;
+}
+
+.v2-app[data-resizing="1"] {
+  user-select: none;
+  cursor: col-resize;
+}
+
+
+/* One fixed toggle in the shell's top-left slot, outside the rail. Collapse
+   and peek move the rail behind it; the control itself never moves. It is
+   centered in the same 44px header band as the panel title, so it reads as
+   part of the header instead of sitting on the panel's top border. */
+@keyframes v2-rail-toggle-in {
+  from {
+    opacity: 0;
+    visibility: hidden;
+  }
+  to {
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+.v2-rail-toggle {
+  position: absolute;
+  /* Centered in the panel's header band, which starts at the frame pad. */
+  top: calc(var(--shell-frame-pad) + (var(--shell-header-h) - 24px) / 2);
+  /* Equal inset from the top and left panel edges. */
+  left: calc(var(--shell-frame-pad) + 10px);
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  /* The rail takes the fold beat to clear the header band. Until it does, the
+     toggle must stay invisible: mounting it immediately painted it over the
+     sliding rail's brand text before the panel had arrived underneath. */
+  animation: v2-rail-toggle-in var(--motion-duration-120)
+    var(--motion-ease-exit) var(--motion-duration-fold) both;
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-rail-toggle:hover {
+  background: transparent;
+  color: var(--t1);
+}
+
+.v2-rail-toggle:focus-visible {
+  outline: 2px solid var(--focus, #2774ae);
+  outline-offset: -1px;
+}
+
+@media (max-width: 600px) {
+  .v2-panel__content {
+    max-width: none;
+  }
+
+  .v2-resize,
+  .v2-side-peek-zone,
+  .v2-side-peek-bridge,
+  .v2-side-peek-scrim,
+  .v2-rail-toggle {
+    display: none;
+  }
+}
+
+/* Section headings are buttons on touch too. The phone drawer already lifts
+   them to 48px; this gives the visible rail on a tablet the same reach. */
+@media (pointer: coarse) and (min-width: 601px) {
+  .v2-app aside.v2-side .v2-grp {
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  .v2-app .v2-brand__search {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* ── Dark-mode surface grain ─────────────────────────────────────────────
+   Linear's near-black surfaces are not flat ink: they carry a faint, static
+   print grain that keeps large fields from banding on OLED. The tile is layered
+   above each flat surface and composited soft-light, so it follows the theme's
+   own colours and stays behind the interface's type and controls. The app
+   layer covers the gutter; the open rail repeats the grain on its own painted
+   surface. */
+:root[data-theme="dark"] .v2-app {
+  background-image: var(--surface-grain);
+  background-size: var(--surface-grain-size) var(--surface-grain-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+}
+
+:root[data-theme="dark"] .v2-app aside.v2-side {
+  background-color: var(--side-wash);
+  background-image: var(--surface-grain);
+  background-size: var(--surface-grain-size) var(--surface-grain-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+}
+
+:root[data-theme="dark"] main.v2-panel {
+  background-image: var(--surface-grain);
+  background-size: var(--surface-grain-size) var(--surface-grain-size);
+  background-repeat: repeat;
+  background-blend-mode: soft-light;
+  /* The near-black panel separates by fill alone; dark carries no gutter
+     shadow, matching Linear's dark workspace. */
+  box-shadow: none;
+}

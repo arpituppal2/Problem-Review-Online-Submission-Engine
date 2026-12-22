@@ -1,0 +1,344 @@
+/* Sign in — one quiet column on the canvas, no card chrome.
+
+   Linear's sign-in page is a single centered stack: mark, title, one primary
+   pill, secondary pills, then a quiet footer. PROSE's flow needs three fields
+   and a second password step, so the fields replace the provider rows but
+   keep the same narrow measure, pill geometry and vertical rhythm. */
+
+.v2-auth-setup--login {
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 40px 20px;
+  background: var(--bg);
+}
+
+.v2-auth-card.v2-auth-card--login-screen {
+  width: 100%;
+  max-width: 344px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.v2-auth-card--login-screen .v2-auth-mark-link {
+  display: block;
+  width: 44px;
+  margin: 0 auto 28px;
+  border-radius: 10px;
+}
+
+.v2-auth-card--login-screen .v2-auth-mark-link:focus-visible {
+  outline: 2px solid var(--focus, var(--accent));
+  outline-offset: 4px;
+}
+
+.v2-auth-card--login-screen .v2-auth-mark {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+}
+
+.v2-auth-card--login-screen h1 {
+  text-align: center;
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.v2-auth-card--login-screen .v2-auth-lede {
+  margin: 5px 0 22px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.v2-auth-card--login-screen .v2-auth-lede + .v2-auth-lab {
+  margin-top: 0;
+}
+
+.v2-auth-card--login-screen .v2-auth-lab {
+  margin-top: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-auth-card--login-screen .v2-auth-box {
+  height: 44px;
+  margin-top: 7px;
+  padding: 0 15px;
+  border-radius: 12px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.v2-auth-card--login-screen .v2-auth-code-field {
+  position: relative;
+  margin-top: 7px;
+}
+
+.v2-auth-card--login-screen .v2-auth-code-field .v2-auth-box {
+  margin-top: 0;
+  padding-right: 44px;
+}
+
+.v2-auth-card--login-screen .v2-auth-code-field .v2-auth-box[type="password"] {
+  letter-spacing: 0.02em;
+}
+
+.v2-auth-card--login-screen .v2-auth-eye {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.v2-auth-card--login-screen .v2-auth-eye:hover,
+.v2-auth-card--login-screen .v2-auth-eye[aria-pressed="true"] {
+  color: var(--t1);
+}
+
+.v2-auth-card--login-screen .v2-auth-eye:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  color: var(--t1);
+}
+
+.v2-auth-card--login-screen .v2-auth-join-workspace {
+  min-height: 44px;
+  padding: 0 15px;
+  font-weight: 500;
+}
+
+.v2-auth-card--login-screen .v2-auth-rem {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--t3);
+}
+
+.v2-auth-card--login-screen .v2-auth-rem input {
+  width: 14px;
+  height: 14px;
+}
+
+.v2-auth-card--login-screen .v2-auth-err {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.v2-auth-card--login-screen .v2-auth-split {
+  margin-top: 16px;
+}
+
+.v2-auth-card--login-screen .v2-auth-split a {
+  color: var(--t3);
+  font-size: 12px;
+}
+
+.v2-auth-card--login-screen .v2-auth-split a:hover {
+  color: var(--t1);
+}
+
+.v2-auth-card--login-screen .btn {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v2-auth-card--login-screen .btn.blue {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-auth-card--login-screen .v2-auth-passkey-btn,
+.v2-auth-card--login-screen .v2-auth-demo-btn {
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin-top: 10px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid var(--edge-line);
+  border-radius: 999px;
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgb(15 17 20 / 0.04);
+  color: var(--t1);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.v2-auth-card--login-screen .v2-auth-passkey-btn:hover,
+.v2-auth-card--login-screen .v2-auth-demo-btn:hover {
+  background: var(--hover);
+  border-color: var(--line);
+}
+
+.v2-auth-card--login-screen .v2-auth-passkey-btn:focus-visible,
+.v2-auth-card--login-screen .v2-auth-demo-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.v2-auth-card--login-screen .v2-auth-passkey-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.v2-auth-card--login-screen .v2-auth-card-foot {
+  margin-top: 24px;
+  padding-top: 0;
+  border-top: 0;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.v2-auth-card--login-screen .v2-auth-foot-line {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--t3);
+}
+
+.v2-auth-card--login-screen .v2-auth-foot-line a {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-auth-card--login-screen .v2-auth-foot-line a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .v2-auth-setup--login {
+    place-items: start center;
+    padding: 52px 20px 32px;
+  }
+
+  .v2-auth-card.v2-auth-card--login-screen {
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .v2-auth-card--login-screen .v2-auth-mark-link {
+    width: 46px;
+    margin-bottom: 24px;
+  }
+
+  .v2-auth-card--login-screen .v2-auth-mark {
+    width: 46px;
+    height: 46px;
+  }
+
+  .v2-auth-card--login-screen h1 {
+    font-size: 22px;
+  }
+
+  .v2-auth-card--login-screen .v2-auth-lede {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+
+  .v2-auth-card--login-screen .v2-auth-box {
+    height: 46px;
+    font-size: 15px;
+  }
+
+  .v2-auth-card--login-screen .btn,
+  .v2-auth-card--login-screen .v2-auth-passkey-btn,
+  .v2-auth-card--login-screen .v2-auth-demo-btn {
+    height: 46px;
+    min-height: 46px;
+    font-size: 15px;
+  }
+}
+
+/* Email verification step */
+.v2-auth-card--login-screen .v2-auth-code {
+  font-family: var(--mono);
+  font-size: 16px;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.v2-auth-card--login-screen .v2-auth-success {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.v2-auth-card--login-screen .btn.secondary {
+  margin-top: 10px;
+  border: 1px solid var(--edge-line);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgb(15 17 20 / 0.04);
+  color: var(--t1);
+}
+
+.v2-auth-card--login-screen .btn.secondary:hover {
+  background: var(--hover);
+  border-color: var(--line);
+}
+
+.v2-auth-card--login-screen .btn.secondary:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.v2-auth-card--login-screen .btn.secondary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.v2-auth-card--login-screen .v2-auth-inline-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t1);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v2-auth-card--login-screen .v2-auth-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.v2-auth-card--login-screen .v2-auth-inline-link:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

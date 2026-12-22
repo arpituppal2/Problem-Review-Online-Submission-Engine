@@ -1,0 +1,2261 @@
+/* CodeMirror / preview stubs — fleshed out with pages that need editors. */
+.v2-ed {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  flex: 1;
+}
+
+.v2-ed .pane {
+  min-height: 0;
+  overflow: auto;
+  border-right: var(--hairline) solid var(--line);
+}
+
+.v2-ed .pane:last-child {
+  border-right: 0;
+}
+
+/* The bottom metadata bar is exactly one row: 44px, hairline top border, no
+   wrapped second line and no truncated values. It scrolls horizontally when a
+   long answer would otherwise be cut. */
+.v2-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px 12px;
+  height: 44px;
+  padding: 0 16px;
+  border-top: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.v2-meta::-webkit-scrollbar { height: 0; }
+@media (max-width: 700px) {
+  .v2-meta { height: auto; min-height: 44px; flex-wrap: wrap; padding: 6px 12px; }
+}
+
+.v2-fix-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v2-fix-meta-item {
+  position: relative;
+}
+.v2-fix-meta-trigger {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  max-width: 320px;
+  height: 26px;
+  padding: 0 9px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--t3);
+  cursor: pointer;
+  font: inherit;
+}
+.v2-fix-meta-trigger b {
+  color: var(--t1);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.v2-fix-meta-trigger[aria-expanded="true"] {
+  border-color: var(--accent);
+}
+.v2-fix-meta-popover {
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(60vh, 360px);
+  overflow: auto;
+  padding: 12px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: var(--float);
+  color: var(--t2);
+}
+.v2-fix-meta-title {
+  margin-bottom: 10px;
+  color: var(--t3);
+}
+.v2-fix-meta-popover p {
+  color: var(--t3);
+  line-height: 1.45;
+}
+.v2-fix-meta-popover form > input,
+.v2-fix-tag-editor {
+  width: 100%;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--t1);
+  padding: 8px;
+  font: inherit;
+}
+.v2-fix-answer-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v2-fix-answer-part {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+.v2-fix-answer-part label {
+  color: var(--t3);
+}
+.v2-fix-answer-part input {
+  min-width: 0;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--t1);
+  padding: 7px 8px;
+  font: inherit;
+}
+.v2-fix-answer-part button {
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  font: inherit;
+  padding: 0 2px;
+}
+.v2-fix-add-part {
+  margin-bottom: 8px;
+  padding: 4px 0;
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  font: inherit;
+}
+.v2-fix-add-part:hover {
+  color: var(--t1);
+}
+.v2-fix-meta-actions,
+.v2-fix-tag-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.v2-fix-meta-actions button,
+.v2-fix-tag-suggestions button {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.v2-fix-difficulty {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+}
+.v2-fix-difficulty button {
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hover);
+  cursor: pointer;
+  font: inherit;
+}
+.v2-fix-difficulty button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.v2-fix-difficulty-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+  color: var(--t4);
+}
+.v2-fix-tag-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.v2-fix-tag-editor span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--hover);
+}
+.v2-fix-tag-editor button {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.v2-fix-tag-editor input {
+  min-width: 70px;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+}
+@media (max-width: 600px) {
+  .v2-fix-meta-item:last-child .v2-fix-meta-popover {
+    left: auto;
+    right: 0;
+  }
+
+  .v2-app:has(.v2-fix-tabs) .v2-fix-pagecount,
+  .v2-fix-preview .v2-fix-pane-head {
+    display: none !important;
+  }
+
+  .v2-fix-meta-popover--difficulty {
+    position: fixed;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: none;
+    padding: 18px 18px 20px;
+    border-radius: 16px 16px 0 0;
+    border-bottom: 0;
+    z-index: 132;
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.14);
+  }
+
+  .v2-fix-meta-popover--difficulty .v2-fix-meta-title {
+    margin-bottom: 14px;
+    font-size: var(--fs-lead);
+    color: var(--t1);
+  }
+
+  .v2-fix-difficulty {
+    gap: 5px;
+  }
+
+  .v2-fix-difficulty button {
+    min-height: 44px;
+  }
+
+  .v2-fix-difficulty-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0;
+    color: var(--t3);
+    font-size: var(--fs-meta);
+    line-height: 1.45;
+  }
+
+  .v2-fix-difficulty-note b {
+    width: 28px;
+    height: 28px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .v2-fix-difficulty-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+}
+
+/* Tags need room to breathe — not a single cramped chip on the meta strip. */
+.v2-meta-tags {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  border-top: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+.v2-meta-tags > span {
+  flex: none;
+  padding-top: 6px;
+  font-weight: 500;
+}
+
+.v2-meta-tags textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  max-height: 96px;
+  resize: vertical;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  padding: 6px 10px;
+  background: var(--raised);
+  color: var(--t1);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.45;
+  outline: none;
+}
+
+.v2-meta-tags textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.v2-fix-tabs {
+  display: none;
+}
+
+/* The fix queue is the page's own left sub-rail, inside the panel. It used to
+   render through a #v2-fix-queue-slot element that never existed, so the queue
+   silently never mounted. */
+.v2-fix-queue {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 208px;
+  min-height: 0;
+  border-right: var(--hairline) solid var(--line);
+  background: var(--panel, var(--raised));
+}
+
+@media (max-width: 600px) {
+  .v2-fix-queue {
+    display: none;
+  }
+}
+
+.v2-fix-queue__head {
+  flex: none;
+  padding: 10px 12px 8px;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-fix-queue__list {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 6px 10px;
+}
+
+.v2-fix-queue__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 6px 8px;
+  width: 100%;
+  text-align: left;
+  padding: 8px;
+  margin-bottom: 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.v2-fix-queue__item:hover {
+  background: var(--hover);
+}
+
+.v2-fix-queue__item.on {
+  background: var(--selected, var(--hover));
+  color: var(--t1);
+}
+
+.v2-fix-queue__id {
+  grid-column: 1;
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+.v2-fix-queue__item.on .v2-fix-queue__id {
+  color: var(--t2);
+}
+
+.v2-fix-queue__title {
+  grid-column: 2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-meta);
+}
+
+@media (max-width: 600px) {
+  .v2-fix-tabs {
+    display: flex;
+    flex: none;
+    margin: 8px 12px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--hover);
+  }
+
+  .v2-fix-tabs button {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--t3);
+    font: inherit;
+  }
+
+  .v2-fix-tabs button.on {
+    background: var(--panel);
+    color: var(--t1);
+    box-shadow: var(--float), inset 0 -2px 0 var(--accent);
+  }
+
+  .v2-fix-editor {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) auto auto !important;
+  }
+
+  .v2-fix-editor .v2-fix-source,
+  .v2-fix-editor .v2-fix-preview,
+  .v2-fix-editor .v2-fix-feedback {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .v2-fix-editor .v2-fix-section-head,
+  .v2-fix-editor .v2-fix-hsplit {
+    display: none !important;
+  }
+
+  .v2-fix-editor {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+
+  .v2-fix-editor .v2-fix-section-body,
+  .v2-fix-editor .v2-fix-preview-body {
+    grid-column: 1 !important;
+    grid-row: auto !important;
+  }
+
+  .v2-fix-editor .v2-fix-feedback {
+    grid-row: 1 / 3 !important;
+  }
+
+  .v2-fix-editor .v2-fix-preview-body {
+    border-left: 0 !important;
+  }
+
+  .v2-fix-editor[data-mobile-view="source"] .v2-fix-preview-body,
+  .v2-fix-editor[data-mobile-view="preview"] .v2-fix-section-body,
+  .v2-fix-editor[data-mobile-view="feedback"] .v2-fix-section-body,
+  .v2-fix-editor[data-mobile-view="feedback"] .v2-fix-preview-body {
+    display: none !important;
+  }
+
+  .v2-fix-editor[data-mobile-view="source"] .v2-fix-preview,
+  .v2-fix-editor[data-mobile-view="source"] .v2-fix-feedback,
+  .v2-fix-editor[data-mobile-view="preview"] .v2-fix-source,
+  .v2-fix-editor[data-mobile-view="preview"] .v2-fix-feedback,
+  .v2-fix-editor[data-mobile-view="feedback"] .v2-fix-source,
+  .v2-fix-editor[data-mobile-view="feedback"] .v2-fix-preview {
+    display: none !important;
+  }
+
+  .v2-fix-editor .v2-meta,
+  .v2-fix-editor .v2-meta-tags {
+    grid-column: 1 !important;
+  }
+
+  .v2-fix-editor .v2-meta-tags {
+    max-height: 72px;
+  }
+
+  .v2-app:has(.v2-fix-tabs) .v2-hdr .seg,
+  .v2-app:has(.v2-fix-tabs) .v2-crumb a,
+  .v2-app:has(.v2-fix-tabs) .v2-crumb > span,
+  .v2-app:has(.v2-fix-tabs) .v2-hdr .kbd {
+    display: none;
+  }
+}
+
+/* Write — one framed form beside one live preview, split by a hairline. Every
+   field shares the same surface, and the page keeps a generous outer margin. */
+.v2-write {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* A problem draft is a Drafts surface, not a new inventory problem. The
+   breadcrumb carries that distinction before the action row does. */
+.v2-write__crumb-link {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 3px;
+}
+
+.v2-write__crumb-link:hover {
+  color: var(--t1);
+}
+
+.v2-write__crumb-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.v2-write__crumb-sep {
+  color: var(--t4);
+}
+
+.v2-write__draft-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 999px;
+  color: var(--t3);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .v2-write__draft-badge {
+    display: none;
+  }
+}
+
+.v2-write__sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, var(--write-split, 50%)) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.v2-write__form,
+.v2-write__preview {
+  min-width: 0;
+  overflow: auto;
+}
+
+.v2-write__form {
+  padding: 24px 32px 20px;
+  container-type: inline-size;
+}
+
+.v2-write__preview {
+  padding: 24px 32px 20px;
+  border-left: var(--hairline) solid var(--line);
+  color: var(--t1);
+  line-height: 1.65;
+}
+
+.v2-write__field {
+  padding: 0 0 28px;
+}
+
+.v2-write__field:last-child {
+  padding-bottom: 0;
+}
+
+/* Problem and Solution use the review desk's framed editing surface: the
+   same field border, radius, shadow and shaded line-number gutter. CodeMirror
+   owns focus, so the frame shows focus without a second inner ring. */
+.v2-write__form .latex-editor {
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: border-color var(--motion-duration-120) var(--ease);
+}
+
+/* One rail for every editing surface: Write's Problem and Solution fields and
+   the review desk's work editor. The rail was 57px — 28px of digits plus the
+   fold and lint columns and 4px padding — so a single number sat against the
+   divider in a wide grey band. Both now keep 27px including the divider, drop
+   the two auxiliary columns, and center the digits in what remains. */
+.v2-write__form .latex-editor .cm-gutters,
+.v2-exam-source .latex-editor .cm-gutters,
+.v2-review .latex-editor .cm-gutters,
+.v2-review-work .latex-editor .cm-gutters,
+.v2-review-main .latex-editor .cm-gutters {
+  background: var(--hover) !important;
+  border-right: var(--hairline) solid var(--line) !important;
+  color: var(--t3) !important;
+  padding-left: 0 !important;
+}
+
+.v2-write__form .latex-editor .cm-gutters .cm-foldGutter,
+.v2-write__form .latex-editor .cm-gutters .cm-gutter-lint,
+.v2-exam-source .latex-editor .cm-gutters .cm-foldGutter,
+.v2-review .latex-editor .cm-gutters .cm-foldGutter,
+.v2-review .latex-editor .cm-gutters .cm-gutter-lint,
+.v2-review-work .latex-editor .cm-gutters .cm-foldGutter,
+.v2-review-work .latex-editor .cm-gutters .cm-gutter-lint,
+.v2-review-main .latex-editor .cm-gutters .cm-foldGutter,
+.v2-review-main .latex-editor .cm-gutters .cm-gutter-lint {
+  display: none !important;
+}
+
+/* The exam builder reports compile results where the author is looking. A
+   fatal error draws a red dot in the gutter beside its line number; a
+   recoverable one draws a yellow triangle. Hovering either one shows the
+   compiler's own message. */
+.v2-exam-source .latex-editor .cm-gutter-lint {
+  width: 15px;
+}
+
+.v2-exam-source .latex-editor .cm-gutter-lint .cm-gutterElement {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  min-width: 15px;
+  padding: 0;
+}
+
+.v2-exam-source .latex-editor .cm-lint-marker {
+  width: 9px;
+  height: 9px;
+  background: none;
+  background-color: var(--bad);
+  border-radius: 50%;
+}
+
+.v2-exam-source .latex-editor .cm-lint-marker-warning {
+  width: 0;
+  height: 0;
+  background-color: transparent;
+  border-radius: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-bottom: 9px solid var(--warn);
+}
+
+.v2-write__form .latex-editor .cm-lineNumbers .cm-gutterElement,
+.v2-exam-source .latex-editor .cm-lineNumbers .cm-gutterElement,
+.v2-review .latex-editor .cm-lineNumbers .cm-gutterElement,
+.v2-review-work .latex-editor .cm-lineNumbers .cm-gutterElement,
+.v2-review-main .latex-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 26px;
+  padding: 0;
+  text-align: center;
+}
+
+.v2-write__form .latex-editor .cm-content,
+.v2-write__form .latex-editor .cm-line {
+  font-size: 13.5px;
+}
+
+/* Write pairs each field with its own preview card. Each large editor carries
+   its own --write-box-height, and its preview card reads the same variable, so
+   dragging one bottom edge only moves that field and its preview. */
+.v2-write__editor-frame {
+  position: relative;
+}
+
+.v2-write__editor-frame .latex-editor {
+  height: var(--write-box-height, 140px);
+}
+
+/* The resize tab: a small pill on the frame's bottom edge. It is the only
+   thing that changes a box's height; the text never does. */
+.v2-write__resize-grip {
+  position: absolute;
+  left: 50%;
+  bottom: -6px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 12px;
+  transform: translateX(-50%);
+  cursor: row-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.v2-write__resize-grip::before {
+  content: '';
+  width: 34px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--line-2);
+  box-shadow: 0 0 0 2px var(--panel);
+  transition: background var(--motion-duration-120) var(--ease);
+}
+
+.v2-write__resize-grip:hover::before,
+.v2-write__resize-grip:focus-visible::before {
+  background: var(--accent);
+}
+
+.v2-write__preview-head {
+  min-height: 28px;
+  padding: 0 0 8px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-write__preview-body {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 140px;
+  margin-top: 8px;
+  padding: 22px 24px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r-lg);
+  background: var(--raised);
+}
+
+.v2-write__preview-head--sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.v2-write__preview-body--stacked {
+  gap: 28px;
+  min-height: 0;
+  margin-top: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.v2-write__preview-body--stacked .v2-write__preview-block {
+  gap: 0;
+}
+
+.v2-write__preview-body--stacked .v2-write__preview-label {
+  min-height: 28px;
+  margin-bottom: 0;
+  padding: 0 0 8px;
+}
+
+/* Problem and Solution carry a 24px insert button above an 8px label pad.
+   With border-box sizing that makes the editor fieldhead 32px tall; match it
+   on the preview side so the two framed boxes begin on the same line. */
+.v2-write__preview-body--stacked > .v2-write__preview-block:first-child .v2-write__preview-label,
+.v2-write__preview-body--stacked > .v2-write__preview-block:last-child .v2-write__preview-label {
+  min-height: 32px;
+}
+
+/* Each preview block uses the same framed surface as the field it mirrors.
+   The stacked body around them stays frameless, so this reads as three
+   fields rather than a second card around the whole preview. */
+.v2-write__preview-card {
+  min-height: var(--write-box-height, 140px);
+  height: auto;
+  padding: 12px 14px 16px;
+  overflow: auto;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.v2-write__preview-card > :first-child {
+  margin-top: 0;
+}
+
+.v2-write__preview-card > :last-child {
+  margin-bottom: 0;
+}
+
+.v2-write__preview-card--answer {
+  display: flex;
+  align-items: center;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 10px;
+  border-radius: var(--r);
+}
+
+/* Diagrams are their own figures under the prose card, so the author sees the
+   picture separately from the problem source that the + button attached. */
+.v2-write__preview-diagrams {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* The rendered diagram is the content: no card, caption or frame around it.
+   The shared TikZ node carries its own collapse control. */
+.v2-write__preview-diagram {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.v2-write__preview-diagram .latex-tikz {
+  margin: 0;
+}
+
+.v2-write__preview-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v2-write__preview-label {
+  margin-bottom: 8px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-write__preview-muted {
+  margin: 0;
+  color: var(--t4);
+  font-size: var(--fs-body);
+}
+
+.v2-write__split {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 11px;
+  margin-left: -5px;
+  z-index: 3;
+  cursor: col-resize;
+  touch-action: none;
+  background: transparent;
+}
+
+/* The grab cue is a sidebar row (28px, 6px corners, --hover), not a
+   full-height accent slab. It follows the pointer down the divider. */
+.v2-write__split::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: clamp(0px, calc(var(--resize-y, 50%) - 14px), calc(100% - 28px));
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-120) var(--motion-ease-default);
+}
+
+.v2-write__split:hover::before,
+.v2-write__split:focus-visible::before,
+.v2-write__split.is-resizing::before {
+  background: var(--sidebar-hover-bg, var(--hover));
+}
+
+.v2-write__split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--hairline);
+  margin-left: calc(var(--hairline) / -2);
+  background: var(--line);
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-default),
+    width var(--motion-duration-120) var(--motion-ease-default),
+    margin-left var(--motion-duration-120) var(--motion-ease-default);
+}
+
+.v2-write__split:hover::after,
+.v2-write__split:focus-visible::after {
+  width: 1px;
+  margin-left: calc(var(--hairline) / -2);
+  background: var(--accent);
+}
+
+.v2-write__split.is-resizing::after {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+}
+
+.v2-write__split:focus-visible {
+  outline: none !important;
+}
+
+.v2-write__answer-input,
+.v2-write__notes {
+  width: 100%;
+  padding: 9px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+
+.v2-write__answer-input {
+  height: 38px;
+}
+
+.v2-write__notes {
+  min-height: 86px;
+  /* The column gutter is the one resize affordance: a native textarea grip
+     beside it read as a second, unstyled control in the owner's screenshot. */
+  resize: none;
+  line-height: 1.55;
+}
+
+/* Difficulty is a compact stepper with a tier badge instead of a native range
+   slider: the Notes / Difficulty / Tags dividers are resizable, and a stretched
+   slider track and tick row broke at narrow pane widths. */
+.v2-difficulty {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 38px;
+  min-width: 0;
+}
+
+.v2-difficulty__step {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--t1);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.v2-difficulty__step:hover:not(:disabled) { background: var(--hover); }
+.v2-difficulty__step:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.v2-difficulty__step:disabled { opacity: 0.35; cursor: default; }
+
+.v2-difficulty__value {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  min-width: 56px;
+  font-size: var(--fs-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+.v2-difficulty__value b {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.v2-difficulty__badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--t2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.v2-difficulty__badge.is-easy {
+  color: var(--good, #1a7f37);
+  background: color-mix(in srgb, var(--good, #1a7f37) 12%, transparent);
+}
+
+.v2-difficulty__badge.is-medium {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.v2-difficulty__badge.is-hard {
+  color: var(--warn, #b26a00);
+  background: color-mix(in srgb, var(--warn, #b26a00) 14%, transparent);
+}
+
+.v2-difficulty__badge.is-olympiad {
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, transparent);
+}
+
+@media (pointer: coarse) {
+  .v2-app .v2-difficulty__step { width: 40px; height: 40px; }
+}
+
+/* Keep a stepped scale visible through a native range bar. The wrapper owns the
+   overlay so both the authoring difficulty rail and the review evidence rails
+   share one set of notches without replacing their keyboard/pointer behaviour. */
+.v2-range {
+  /* Segments between endpoint stops: 10 for a 0–10 rail and 9 for a 1–10 rail.
+     The dot layer paints a stop at each endpoint as well as every boundary. */
+  --v2-range-stops: 10;
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.v2-range--nine {
+  --v2-range-stops: 9;
+}
+
+/* The rail and its stop dots live behind the input, so the thumb always paints
+   over them instead of carrying a stripe. The rail is one smooth rounded bar,
+   filled to the thumb's centre; the dots mark the interior value stops. */
+.v2-range::before,
+.v2-range::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  height: 8px;
+  border-radius: 999px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.v2-range::before {
+  inset-inline: 0;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0 calc(8px + (100% - 16px) * var(--v2-range-fill, 0.5)),
+    var(--t4) calc(8px + (100% - 16px) * var(--v2-range-fill, 0.5)) 100%
+  );
+}
+
+.v2-range::after {
+  inset-inline: 0;
+  /* Each stop is one solid dot in the theme's on-accent ink: white on light
+     and reading surfaces, near-black in dark mode. There is no panel ring, so
+     the rail shows through around it instead of forming a second colour. The
+     tile is one segment wide and offset so its first dot centre lands on the
+     8px thumb inset; the last dot then lands on the matching right inset
+     instead of being clipped or masked away. */
+  background-image: radial-gradient(
+    circle,
+    var(--on-accent) 0 1.6px,
+    transparent 1.6px
+  );
+  background-size: calc((100% - 16px) / var(--v2-range-stops)) 100%;
+  background-position: calc(8px - (100% - 16px) / (2 * var(--v2-range-stops))) center;
+  background-repeat: repeat-x;
+}
+
+.v2-range input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.v2-range input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 0;
+  background: transparent;
+}
+
+.v2-range input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  margin-top: -4px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.v2-range input[type="range"]::-moz-range-track {
+  height: 8px;
+  border: 0;
+  background: transparent;
+}
+
+.v2-range input[type="range"]::-moz-range-progress {
+  background: transparent;
+}
+
+.v2-range input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--panel);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.v2-range input[type="range"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* Notes, difficulty and tags share one ruled row under both columns. The two
+   11px gutters are real drag handles; widths default to 45 / 20 / 35. Every
+   track is minmax(0, …): a plain fr track keeps its item's min-content width,
+   and the tag field's 220px floor would push the row past the desk. */
+.v2-write__meta-row {
+  display: grid;
+  grid-template-columns:
+    minmax(0, var(--meta-notes, 45fr)) 11px
+    minmax(0, var(--meta-difficulty, 20fr)) 11px
+    minmax(0, var(--meta-tags, 35fr));
+  align-items: stretch;
+  flex: none;
+  padding: 18px 32px 4px;
+  border-top: var(--hairline) solid var(--line);
+}
+
+/* PropertyBar's 220px floor belongs to the property bar, not to a third of a
+   split column; without these the input was cut at the column edge. */
+.v2-write__meta-row .v2-tags {
+  width: 100%;
+  min-width: 0;
+}
+
+.v2-write__meta-row .v2-tags input {
+  min-width: 0;
+}
+
+/* The row is full width now, so it folds on the desk's own width rather than
+   the form column's: three panes and two gutters cannot stay readable in a
+   narrow panel, so they become one column before anything has to clip. */
+@container (max-width: 620px) {
+  .v2-write__meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 18px;
+  }
+
+  .v2-write__meta-gutter {
+    display: none;
+  }
+
+  .v2-write__meta-pane {
+    padding: 0;
+  }
+}
+
+.v2-write__meta-pane {
+  min-width: 0;
+  padding: 0 14px;
+}
+
+.v2-write__meta-pane:first-child {
+  padding-left: 0;
+}
+
+.v2-write__meta-pane:last-child {
+  padding-right: 0;
+}
+
+.v2-write__meta-gutter {
+  position: relative;
+  width: 11px;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+  background: transparent;
+}
+
+.v2-write__meta-gutter::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--hairline);
+  margin-left: calc(var(--hairline) / -2);
+  background: var(--line);
+  transition:
+    background-color var(--motion-duration-120) var(--ease),
+    width var(--motion-duration-120) var(--ease),
+    margin-left var(--motion-duration-120) var(--ease);
+}
+
+.v2-write__meta-gutter::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: clamp(0px, calc(var(--resize-y, 50%) - 14px), calc(100% - 28px));
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-120) var(--motion-ease-default);
+}
+
+.v2-write__meta-gutter:hover::after,
+.v2-write__meta-gutter:focus-visible::after,
+.v2-write__meta-gutter.is-resizing::after {
+  background: var(--sidebar-hover-bg, var(--hover));
+}
+
+.v2-write__meta-gutter:hover::before,
+.v2-write__meta-gutter:focus-visible::before {
+  width: 1px;
+  margin-left: calc(var(--hairline) / -2);
+  background: var(--accent);
+}
+
+.v2-write__meta-gutter.is-resizing::before {
+  width: 2px;
+  margin-left: -1px;
+  background: var(--accent);
+}
+
+.v2-write__meta {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 24px;
+  padding-bottom: 0;
+}
+
+.v2-write__meta .v2-write__field {
+  padding-bottom: 0;
+}
+
+.v2-write__meta .v2-tags {
+  width: 100%;
+  min-width: 0;
+  min-height: 38px;
+}
+
+/* Actions are not a footer. No band, rule or fill: two quiet text buttons in
+   the bottom-right corner, the same recipe as Inventory's New problem. */
+.v2-write__actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 2px 14px 10px;
+  border: 0;
+  background: transparent;
+  position: relative;
+  z-index: 6;
+}
+
+.v2-write__actions-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+}
+
+.v2-write__save-status {
+  color: var(--ok);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.v2-write__actions .ghost,
+.v2-write__actions .btn,
+.v2-write__actions .btn.secondary {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  box-shadow: none;
+  color: var(--t1);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-write__actions .btn.secondary:not(:disabled):hover,
+.v2-write__actions .btn:not(:disabled):hover,
+.v2-write__actions .ghost:not(:disabled):hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-write__actions .btn:disabled {
+  background: transparent;
+  color: var(--t3);
+}
+
+/* Utility actions stay text links; the one primary submit action carries the
+   accent fill when enabled and falls back to quiet ink when disabled. */
+.v2-write__actions .ghost {
+  color: var(--accent);
+}
+
+.v2-write__actions .ghost:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.v2-write__actions .btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-write__actions .btn.primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--panel));
+  color: var(--on-accent);
+}
+
+.v2-write__actions .btn.primary:disabled {
+  background: transparent;
+  color: var(--t3);
+}
+
+/* The disabled Submit button has a quiet hover/focus tooltip listing the
+   missing required fields; a native title does not show on disabled buttons. */
+.v2-write__submit-wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.v2-write__submit-tip {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  width: max-content;
+  max-width: min(260px, 70vw);
+  padding: 6px 8px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--t1);
+  box-shadow: var(--shadow);
+  font-size: 11.5px;
+  line-height: 1.4;
+  white-space: normal;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(2px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 120ms;
+}
+
+.v2-write__submit-wrap:hover .v2-write__submit-tip,
+.v2-write__submit-wrap:focus-within .v2-write__submit-tip {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+/* The action row is compact on a mouse; a coarse pointer gets a full target
+   instead of the 30px text control. */
+@media (pointer: coarse) {
+  .v2-app .v2-write__actions .ghost,
+  .v2-app .v2-write__actions .btn {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+.v2-write__tags {
+  min-width: 0;
+}
+
+.v2-write__tags .v2-tags {
+  padding: 0;
+}
+
+.v2-write-tabs {
+  display: none;
+}
+
+@media (max-width: 900px), (pointer: coarse) and (max-width: 1100px) {
+  /* One natural scroll on tablet: the fields size to their content, then the
+     metadata row and actions follow. Nothing is pinned into a footer, so the
+     editor is never squeezed by Notes / Difficulty / Tags. */
+  .v2-write {
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .v2-write__sheet {
+    grid-template-columns: minmax(0, 1fr);
+    flex: none;
+    min-height: 0;
+  }
+
+  .v2-app .v2-write .v2-write__form,
+  .v2-app .v2-write .v2-write__preview {
+    overflow: visible;
+    overflow-y: visible;
+    overflow-x: visible;
+  }
+
+  .v2-write__split {
+    display: none;
+  }
+
+  .v2-write[data-mobile-view="write"] .v2-write__preview,
+  .v2-write[data-mobile-view="preview"] .v2-write__form {
+    display: none;
+  }
+
+  .v2-write__form,
+  .v2-write__preview {
+    padding: 16px 16px 20px;
+  }
+
+  .v2-write__preview {
+    border-left: 0;
+  }
+
+  .v2-write__meta,
+  .v2-write__meta-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .v2-write__meta-row {
+    padding: 16px 16px 4px;
+  }
+
+  .v2-write__meta-pane {
+    padding: 0;
+  }
+
+  .v2-write__meta-gutter {
+    display: none;
+  }
+
+  .v2-write__actions {
+    flex-wrap: wrap;
+    padding: 2px 10px 8px;
+    gap: 4px 6px;
+  }
+
+  .v2-write-tabs {
+    display: flex;
+    flex: none;
+    margin: 8px 12px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--hover);
+  }
+
+  .v2-write-tabs button {
+    flex: 1;
+    min-width: 0;
+    height: 34px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--t3);
+    font: inherit;
+  }
+
+  .v2-write-tabs button.on {
+    background: var(--panel);
+    color: var(--t1);
+    box-shadow: var(--float), inset 0 -2px 0 var(--accent);
+  }
+
+  .v2-app:has(.v2-write-tabs) .v2-hdr .seg button {
+    height: 32px;
+    padding: 0 8px;
+  }
+}
+
+.v2-compile-log {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--bad);
+  padding: 8px 12px;
+  border-top: var(--hairline) solid var(--line);
+  background: var(--bad-soft);
+}
+
+.v2-write__fieldhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 0 8px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  font-weight: 500;
+}
+.v2-write__fieldhead .v2-write__insert { margin-left: auto; }
+.v2-write__req { margin-left: 1px; color: var(--bad); font-weight: 600; }
+.v2-write__insert { position: relative; display: inline-flex; }
+.v2-write__insert .ib { width: 24px; height: 24px; border-radius: 6px; background: var(--hover); }
+@media (max-width: 600px) {
+  .v2-app .v2-write__insert .ib { width: 44px; height: 44px; }
+}
+.v2-write__insert-menu {
+  position: absolute;
+  right: 0;
+  top: 28px;
+  width: 194px;
+  padding: 5px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  z-index: 24;
+}
+.v2-write__insert-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+}
+.v2-write__insert-menu button:hover { background: var(--hover); color: var(--t1); }
+
+/* Drafts sits in the Write header's top-right slot. The list opens downward
+   from that same corner so it stays attached to the trigger. */
+.v2-write__drafts {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.v2-write__drafts-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v2-write__drafts-btn:hover,
+.v2-write__drafts-btn[aria-expanded="true"] {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-write__drafts-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  bottom: auto;
+  left: auto;
+  transform-origin: top right;
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+  width: min(340px, calc(100vw - 24px));
+  max-height: min(380px, calc(100vh - 120px));
+  overflow: auto;
+  padding: 6px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  z-index: 40;
+}
+
+.v2-write__drafts-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px 8px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-write__drafts-head .ib {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+
+.v2-write__drafts-note {
+  margin: 0;
+  padding: 8px 6px 10px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+
+.v2-write__drafts-note--error {
+  color: var(--bad);
+}
+
+.v2-write__draft-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 8px 6px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-write__draft-row:hover,
+.v2-write__draft-row.is-current {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-write__draft-code {
+  grid-column: 1;
+  color: var(--t3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-write__draft-time {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-write__draft-title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: var(--fs-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-write__assets { padding: 12px 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+.v2-write__asset {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--raised);
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+}
+.v2-write__asset-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-write__asset-icon { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 5px; background: var(--hover); color: var(--t3); flex: none; }
+.v2-write__asset-name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; color: var(--t1); }
+.v2-write__asset-ctrls {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.v2-write__asset-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 1px;
+  gap: 1px;
+}
+.v2-write__asset-btn {
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1.2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--motion-duration-100) var(--ease), color var(--motion-duration-100) var(--ease);
+}
+.v2-write__asset-btn:hover { color: var(--t1); }
+.v2-write__asset-btn.is-active {
+  background: var(--panel);
+  color: var(--t1);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.v2-write__asset .link { border: 0; background: transparent; color: var(--t3); font: inherit; font-size: var(--fs-meta); cursor: pointer; white-space: nowrap; padding: 2px 4px; border-radius: 4px; }
+.v2-write__asset .link:hover { color: var(--t1); background: var(--hover); }
+.v2-write__asset-meta { color: var(--t4); font-size: var(--fs-meta); white-space: nowrap; }
+.v2-write__asset-order { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+.v2-write__asset-order .ib { width: 22px; height: 22px; border-radius: 5px; }
+.v2-write__asset-order .ib:disabled { opacity: 0.3; cursor: default; }
+.v2-write__asset--diagram:hover { background: var(--hover); }
+
+.v2-photo-img {
+  cursor: pointer;
+  transition: width var(--motion-duration-160) var(--ease), max-width var(--motion-duration-160) var(--ease);
+}
+.v2-photo-img:hover {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.v2-fix-resolved {
+  display: block;
+  margin-top: 2px;
+  color: var(--ok);
+  font-size: var(--fs-meta);
+}
+
+/* V2 TikZ sheet — the shared editor keeps its behavior, this makes it native. */
+body:has(.v2-app) .tikz-editor {
+  width: min(712px, calc(100vw - 32px));
+  max-height: min(560px, calc(100vh - 32px));
+  padding: 0;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 14px;
+  background: var(--raised);
+  color: var(--t2);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+body:has(.v2-app) .tikz-editor__head { padding: 18px 20px 14px; border-bottom: var(--hairline) solid var(--line); }
+body:has(.v2-app) .tikz-editor__title { margin: 0; font-size: 17px; font-weight: 500; color: var(--t1); }
+body:has(.v2-app) .tikz-editor__subtitle { display: none; }
+body:has(.v2-app) .tikz-editor__title-slot { display: none; }
+body:has(.v2-app) .tikz-editor__body { min-height: 340px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0; }
+body:has(.v2-app) .tikz-editor .tikz-editor__code { border: 0; border-right: var(--hairline) solid var(--line); border-radius: 0; background: var(--bg); }
+body:has(.v2-app) .tikz-editor__preview { border: 0; border-radius: 0; background: var(--raised); }
+body:has(.v2-app) .tikz-editor__foot { padding: 12px 16px; border-top: var(--hairline) solid var(--line); }
+body:has(.v2-app) .tikz-editor__foot .btn { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+body:has(.v2-app) .modal-overlay { background: rgba(10, 12, 16, 0.36); }
+
+/* ── Write composer: lint bar, duplicate warning, alternative solutions ── */
+.v2-write__lintbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  border-top: var(--hairline) solid var(--line);
+  background: var(--hover);
+  color: var(--t3);
+  font-size: 11px;
+}
+.v2-write__lintbar code { font-family: var(--mono); font-size: 10.5px; }
+.v2-write__lintbar button { margin-left: auto; height: 24px; padding: 0 8px; border-radius: 5px; font-size: 11px; }
+.v2-write__similar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 0;
+  color: var(--t2);
+  font-size: 11px;
+}
+.v2-write__similar a {
+  padding: 1px 6px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 4px;
+  background: var(--panel);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--accent);
+}
+.v2-write__alt {
+  margin: 10px 12px 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: 8px;
+}
+.v2-write__alt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.v2-write__alt-head input {
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 6px;
+  background: var(--bg);
+  font-size: 11.5px;
+}
+.v2-write__alt-head .ib { width: 24px; height: 24px; border-radius: 5px; }
+.v2-write__addalt {
+  margin: 10px 12px 14px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px dashed var(--line-2);
+  border-radius: 7px;
+  font-size: 11.5px;
+  color: var(--t3);
+}
+
+
+.v2-write__props {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-prop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.v2-prop input {
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-weight: 500;
+  width: 84px;
+  outline: none;
+}
+
+.v2-prop:focus-within {
+  border-color: var(--t3);
+  outline: 2px solid var(--t3);
+  outline-offset: 1px;
+}
+
+.v2-prop--menu {
+  position: relative;
+  padding: 0;
+}
+
+.v2-prop__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.v2-prop__trigger b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-prop__trigger:hover {
+  background: var(--hover);
+}
+
+.v2-prop__trigger:focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: 1px;
+}
+
+.v2-prop__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.v2-prop__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 41;
+  min-width: 184px;
+  max-height: 320px;
+  overflow: auto;
+  padding: 4px;
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-prop__menu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+  cursor: pointer;
+  position: relative;
+}
+
+.v2-prop__menu button:hover {
+  background: var(--hover);
+}
+
+.v2-prop__menu button[aria-checked='true'] {
+  font-weight: 600;
+}
+
+.v2-prop__menu button[aria-checked='true']::before {
+  content: '✓';
+  position: absolute;
+  left: 6px;
+  color: var(--t2);
+}
+
+.v2-prop__grid {
+  display: grid;
+  grid-template-columns: repeat(5, 32px);
+  gap: 2px;
+  padding: 2px;
+}
+
+.v2-prop__grid button {
+  justify-content: center;
+  padding: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prop__grid button[aria-checked='true']::before {
+  display: none;
+}
+
+.v2-tags {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+  min-height: 26px;
+  padding: 3px 6px 3px 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+.v2-tags:focus-within {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: var(--accent-ring);
+}
+
+.v2-tags__box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-tags__chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+}
+
+.v2-tags__chip button:hover {
+  color: var(--t1);
+  background: var(--line-2);
+}
+
+.v2-tags input {
+  flex: 1;
+  min-width: 96px;
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  outline: none;
+}
+
+.v2-tags__chevron {
+  flex: none;
+  color: var(--t4);
+  pointer-events: none;
+}
+
+.v2-tags__menu {
+  position: absolute;
+  z-index: 31;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  overflow: auto;
+  padding: 4px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+}
+
+/* The Write/Fix metadata row sits on the bottom edge of the desk. Opening the
+   tag list downward pushed it through that edge, so this row opens upward
+   where the form has room. Other tag fields keep their downward menu. */
+.v2-write__meta-row .v2-tags__menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.v2-tags__menu-label {
+  padding: 6px 8px 4px;
+  color: var(--t4);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.v2-tags__option {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-tags__option:hover,
+.v2-tags__option:focus-visible {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-tags__option--create {
+  color: var(--accent);
+}
+
+.v2-write__status {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+
+
+.v2-fix-props-stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.v2-fix-props-stage b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+/* ── Problem state strip ────────────────────────────────────────────── */
+.v2-statebar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 7px 16px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--raised);
+  font-size: var(--fs-meta);
+  color: var(--t2);
+}
+
+.v2-statebar__stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--t1);
+}
+
+.v2-statebar__stage::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--accent);
+}
+
+.v2-statebar__req {
+  color: var(--t2);
+}
+
+.v2-statebar__leading {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.v2-statebar__leading .ghost {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  color: var(--accent);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.v2-statebar__leading .ghost:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .v2-app .v2-statebar__leading .ghost {
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+.v2-statebar__actions {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.v2-statebar__actions .ghost {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-meta);
+}
+
+.v2-statebar__actions .ghost.v2-statebar__icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  padding: 0;
+}
+
+.v2-statebar__actions .ghost.strong {
+  color: var(--accent);
+}
+
+.v2-statebar__error {
+  color: var(--bad, #dc2626);
+}

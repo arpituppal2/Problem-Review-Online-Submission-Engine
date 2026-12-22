@@ -1,0 +1,100 @@
+/* V2 skeletons — static --hover blocks, no shimmer (PROSE-V2-PLAN §6).
+   Pages gate these behind useDelayedLoading so a fetch that settles inside
+   300ms paints data only. */
+
+.v2-skel-region {
+  display: block;
+}
+
+.v2-skel {
+  display: block;
+  background: var(--hover);
+  border-radius: 4px;
+  flex: none;
+}
+
+.v2-skel-text {
+  display: grid;
+  gap: 8px;
+}
+
+.v2-skel-list {
+  display: grid;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-skel-row {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 88px;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-skel-row__main {
+  display: grid;
+  gap: 8px;
+}
+
+.v2-skel-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.v2-skel-card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+}
+
+.v2-skel-table {
+  display: grid;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.v2-skel-table__row {
+  display: grid;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 16px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-skel-table__row:last-child {
+  border-bottom: 0;
+}
+
+.v2-skel-desk {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+}
+
+.v2-skel-desk__rule {
+  display: block;
+  height: 1px;
+  background: var(--line);
+  margin: 6px 0;
+}
+
+@media (max-width: 640px) {
+  .v2-skel-row {
+    grid-template-columns: 52px minmax(0, 1fr);
+  }
+
+  .v2-skel-row > .v2-skel:last-child {
+    display: none;
+  }
+
+  .v2-skel-desk {
+    padding: 18px;
+  }
+}

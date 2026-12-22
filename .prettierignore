@@ -1,0 +1,10 @@
+**/node_modules/**
+**/dist/**
+**/build/**
+**/coverage/**
+server/uploads/**
+client/artifacts/**
+**/package-lock.json
+.env
+.env.*
+!.env.example

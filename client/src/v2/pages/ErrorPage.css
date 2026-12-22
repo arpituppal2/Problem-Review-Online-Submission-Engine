@@ -1,0 +1,67 @@
+/* Error pages — the entry boundary uses this surface directly. */
+
+.v2-err {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--panel);
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.v2-err--500 {
+  background: var(--bg);
+}
+
+.v2-err .k {
+  font-size: 12px;
+  color: var(--t3);
+}
+
+.v2-err h1 {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 450;
+  font-family: var(--font);
+  color: var(--t1);
+}
+
+.v2-err p {
+  margin: 6px 0 0;
+  color: var(--t3);
+  font-size: 13px;
+}
+
+.v2-err .ghost {
+  margin-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 12px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.v2-err .ghost:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-err .num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--t1);
+}

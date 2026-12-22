@@ -1,0 +1,404 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Page titles are rendered as crumb text; this gives the document an h1
+   landmark without painting a second visible title. */
+.v2-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* The only visual shown while a route chunk or the workspace config is still
+   arriving. It is deliberately centred, small and delayed in App.jsx; the
+   loading words stay in the screen-reader layer. */
+.v2-route-loading {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.v2-route-loading__spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--line-2, var(--line));
+  border-top-color: var(--t3);
+  border-radius: 50%;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  margin: 0;
+}
+
+/* Public pages scroll as a document. A body fixed to the viewport's height
+   turns body itself into the scroller, and Chrome then refuses wheel input to
+   it once the page is zoomed. The app shell below re-locks the document to
+   the viewport, so only the marketing/auth surfaces get this. */
+html,
+body {
+  min-height: 100%;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+body {
+  background: var(--bg);
+  color: var(--t2);
+  font: 400 var(--fs-body) / var(--lh-body) var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Lock the document while the workspace shell is mounted. Linear does the same
+   with a fixed, clipped root: the browser never has a document scroller to
+   rubber-band vertically. Do not opt out of horizontal overscroll here: that
+   is the macOS Back/Forward swipe. Public marketing/auth pages keep a normal
+   document scroll because their .v2-app previews are not direct children of
+   #root.
+
+   No `overscroll-behavior` on the root or on every app descendant: Chrome
+   blocks vertical wheel/trackpad input in a chain of nested scrollers that
+   each carry it, and a zoomed page is where that shows up first
+   (issues.chromium.org/485292570). The fixed, clipped root already removes the
+   document scroller the bounce needed. */
+html:has(#root > .v2-app),
+body:has(> #root > .v2-app) {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--v2-viewport-h, 100%);
+  min-height: 0;
+  overflow: hidden;
+}
+
+body:has(> #root > .v2-app) #root {
+  width: 100%;
+  height: var(--v2-viewport-h, 100%);
+  min-height: 0;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Intentional focus styling only. The browser's rectangular default outline is
+   never shown; focused inputs get an accent border and a soft ring, and focused
+   controls get a hairline ring instead of a recolor. */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--accent-soft),
+    0 0 0 1px var(--accent);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.input:focus-visible,
+.v2-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--accent-ring);
+}
+
+button:focus-visible,
+[role="button"]:focus-visible,
+[role="menuitem"]:focus-visible,
+[role="tab"]:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--accent-soft),
+    0 0 0 1px var(--line-2, var(--line));
+}
+
+/* Theme recolouring belongs to the document View Transition in theme.js. A
+   property-level background transition here is captured at its starting colour
+   in the new snapshot: the rail changes immediately, the gutter is still
+   fading underneath, and the gutter jumps again when the snapshot is removed.
+   Keeping these surfaces untransitioned makes old -> new one cross-fade. */
+:root[data-theme-swapping] *,
+:root[data-theme-swapping] *::before,
+:root[data-theme-swapping] *::after {
+  /* The new snapshot must see the final palette, not every control's hover
+     transition starting from its old colour. */
+  transition: none !important;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+.v2-app {
+  --color-text: var(--t1);
+  --color-text-muted: var(--t3);
+  --color-text-faint: var(--t4);
+  --color-accent: var(--accent);
+  --color-bg: var(--bg);
+  --color-surface: var(--panel);
+  --color-border: var(--line);
+}
+
+.v2-app .katex {
+  font-size: 1.02em;
+}
+
+.katex,
+.katex *,
+.katex svg,
+.katex path,
+.katex .sqrt,
+.katex .sqrt-sign,
+.katex-html,
+.katex-display,
+.katex-display *,
+.v2-app .katex,
+.v2-app .katex *,
+.v2-app .katex svg,
+.v2-app .katex path,
+.v2-app .katex .sqrt,
+.v2-app .katex .sqrt-sign,
+.v2-app .katex-html,
+.v2-app .katex-display,
+.v2-app .katex-display * {
+  color: var(--t1, #17181b) !important;
+  fill: var(--t1, #17181b) !important;
+  stroke: var(--t1, #17181b) !important;
+  font-weight: 500;
+}
+
+:root[data-theme='dark'] .katex,
+:root[data-theme='dark'] .katex *,
+:root[data-theme='dark'] .katex svg,
+:root[data-theme='dark'] .katex path,
+.dark .katex,
+.dark .katex *,
+.dark .katex svg,
+.dark .katex path {
+  color: var(--t1, #f1f5f9) !important;
+  fill: var(--t1, #f1f5f9) !important;
+  stroke: var(--t1, #f1f5f9) !important;
+}
+
+.v2-app .latex-doc-section,
+.v2-app .latex-doc-subsection,
+.v2-app .latex-doc-subsubsection,
+.v2-app .latex-doc-bold {
+  color: var(--t1) !important;
+}
+
+.v2-mono {
+  font-family: var(--mono);
+}
+
+/* The global prefers-reduced-motion contract is owned by motion.css. */
+
+/* ── Scroll contract ─────────────────────────────────────────────────────
+   Every long-form surface scrolls vertically and never clips horizontally.
+   `.v2-code`, `.fb-list`, `.pvb` and `.fbq` inherited `overflow: hidden` from
+   the v6 mockups, which cut long statements and feedback threads mid-line.
+   Quiet 6px scrollbars keep the hairline look.
+
+   The review desk deliberately splits its scroll: a long statement and a
+   long attempt should never drag each other. `.v2-review-problem-pane` and
+   `.v2-review-work-pane` are the two scrollers on desktop; the page only
+   scrolls when those columns stack on a narrow screen. `.v2-review-main` and
+   `.v2-review-stmtbig` stay off this list for the same reason as before: they
+   have no scrollable overflow of their own. */
+.v2-app :where(
+  .v2-page,
+  .v2-review-queue,
+  .v2-review-blind-rail,
+  .v2-review-problem-pane,
+  .v2-review-work-pane,
+  .v2-review-compose-pane,
+  .v2-review-preview-pane,
+  .v2-review-solve-foot,
+  .v2-review-verdict,
+  .v2-fix-pane,
+  .v2-fix-preview,
+  .v2-fix-queue,
+  .v2-exam-source,
+  .v2-exam-preview__scroll,
+  .v2-exam-subrail,
+  .v2-invx-list,
+  .v2-disc-tlist,
+  .v2-disc-msgs,
+  .v2-write__preview,
+  .v2-proof,
+  .v2-fb,
+  .v2-fb-list
+) {
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  transition: scrollbar-color 0.15s ease;
+}
+
+.v2-app :where(
+  .v2-page,
+  .v2-review-queue,
+  .v2-review-blind-rail,
+  .v2-review-problem-pane,
+  .v2-review-work-pane,
+  .v2-review-compose-pane,
+  .v2-review-preview-pane,
+  .v2-review-solve-foot,
+  .v2-review-verdict,
+  .v2-fix-pane,
+  .v2-fix-preview,
+  .v2-fix-queue,
+  .v2-exam-source,
+  .v2-exam-preview__scroll,
+  .v2-exam-subrail,
+  .v2-invx-list,
+  .v2-disc-tlist,
+  .v2-disc-msgs,
+  .v2-write__preview,
+  .v2-proof,
+  .v2-fb,
+  .v2-fb-list
+):hover {
+  scrollbar-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)) transparent;
+}
+
+.v2-app ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.v2-app ::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 3px;
+  transition: background 0.15s ease;
+}
+.v2-app *:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--accent) 55%, var(--line-2));
+}
+.v2-app ::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+.v2-app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ── Focus contract (ACCESSIBILITY) ──────────────────────────────────────
+   Keyboard focus is always visible and intentionally styled; mouse clicks
+   never paint a box. */
+.v2-app :focus {
+  outline: none;
+}
+.v2-app :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.v2-app :focus:not(:focus-visible) {
+  outline: none;
+}
+/* Form fields use the soft accent ring instead of the generic 2px outline.
+   This follows the generic rule so its specificity wins for fields. */
+.v2-app :where(input, textarea, select, .input, .v2-input):focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--accent-ring);
+}
+
+/* ── Numerals ────────────────────────────────────────────────────────────
+   Counters, ratings, timers and problem codes never jitter. */
+.v2-app :where(
+  .v2-mono,
+  kbd,
+  .v2-invx-code,
+  .v2-review-code,
+  .v2-review-rate,
+  .v2-review-when,
+  .v2-exam-slot__no,
+  .v2-exam-bank__code,
+  .v2-exam-rail-row .code,
+  .v2-disc-tmeta,
+  .v2-lb-rank,
+  .n,
+  time
+) {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* ── Apple HIG ergonomics ────────────────────────────────────────────────
+   Touch viewports get a 44 × 44 hit target; iOS never auto-zooms a 16px
+   input; the shell respects both safe-area insets. */
+@media (pointer: coarse) {
+  .v2-app :where(button, [role='button'], [role='tab'], [role='menuitem'], .v2-it, .v2-fix-meta-trigger) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .v2-app :where(.v2-hdr, .v2-brand, .v2-exam-preview__bar, .v2-disc-compose, .v2-exam-modes) button {
+    min-height: 34px;
+    min-width: 34px;
+  }
+  /* The rail is 56px wide; its icon buttons stay square and centred. */
+  .v2-app[data-collapsed='1'] .v2-side :where(.v2-it, button) {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .v2-app :where(
+    input:not([type='checkbox']):not([type='radio']):not([type='color']),
+    textarea,
+    select
+  ) {
+    font-size: 16px;
+  }
+}
+
+.v2-app {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+/* The rail already insets its content by the frame's 10px. The footer adds no
+   second bottom pad of its own, so Live Chat and the account chip sit on that
+   edge instead of floating a further 8px above it. A phone's safe area still
+   applies. */
+.v2-app .v2-foot {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (max-width: 600px) {
+  .v2-app .v2-panel {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* No horizontal escape hatch: a wide table scrolls inside its own container. */
+.v2-app :where(img, svg, video, canvas, table) {
+  max-width: 100%;
+}

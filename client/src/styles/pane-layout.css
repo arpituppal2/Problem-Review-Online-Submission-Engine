@@ -1,0 +1,39 @@
+/* ═══════════════════════════════════════════════════════════════
+   PROSE PANE LAYOUT
+   Responsive 3-pane and 2-pane system with smooth transitions.
+   Body padding/alignment is CSS so pages can densify without
+   fighting inline styles.
+═══════════════════════════════════════════════════════════════ */
+
+/* ── List pane ──────────────────────────────────────────────── */
+
+/* ── Detail pane ────────────────────────────────────────────── */
+
+.prose-pane-detail__body.is-empty {
+  padding: 0;
+}
+
+/* ── Actions pane — always top-align; CTA sits under fields ─── */
+
+/* ── Empty state (detail) ───────────────────────────────────── */
+
+/* Soft local crash (isolate ErrorBoundary) — never full-app cold start */
+.prose-soft-crash {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--linear-border, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.prose-soft-crash__detail {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  color: var(--color-text-faint);
+  word-break: break-word;
+}

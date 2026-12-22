@@ -1,0 +1,341 @@
+/* V2 design tokens — only file allowed to contain raw colors. */
+:root,
+[data-theme="light"] {
+  /* Neutral canvas, neutral rail: saturation is reserved for the one primary
+     action on a screen and for stage dots, never for large surfaces. */
+  --bg: #e9ebf0;
+  --panel: #ffffff;
+  --raised: #ffffff;
+  --rail: var(--bg);
+  --rail-2: #f2f3f6;
+  /* The rail and gutter share one flat, cool surface. It sits a step darker
+     than the white panel so the shell reads without leaning on its outline;
+     the panel keeps its own single main-area fill. */
+  --side-wash: #e6e9ef;
+  --side-wash-end: #e6e9ef;
+  --side-surface: #e6e9ef;
+  /* Row hovers are pure ink, not a tinted grey: a black wash reads as the
+     line lifting under the pointer on every surface, light or dark. */
+  --hover: rgba(0, 0, 0, 0.05);
+  --selected: rgba(0, 0, 0, 0.06);
+  --line: #e2e4e9;
+  --panel-edge: #d8dbe2;
+  --panel-hairline: 30%;
+  --panel-shadow-rgb: 21 22 28;
+  --panel-shadow-contact: 0.045;
+  --panel-shadow-cast: 0.11;
+  --line-2: #cfd3da;
+  /* The resize hint is a hard rule, not a tinted hairline: pure ink on the
+     light canvas, pure paper in the dark, so it reads as the split itself. */
+  --split-line: #000000;
+  --t1: #17181b;
+  --t2: #4b4f57;
+  --t3: #62666e;
+  --t4: #63676f;
+  --accent: #256b9f;
+  --accent-soft: rgba(37, 107, 159, 0.1);
+  --accent-ring-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  --accent-ring: 0 0 0 1px var(--accent-ring-color);
+  --on-accent: #ffffff;
+  --ink: #003b5c;
+  --on-ink: #ffffff;
+  /* The second brand colour is blue. The old yellow read as a warning chip on
+     both canvases, so every accent-family token follows the same blue; only
+     --warn keeps a warm hue, because that one means "look here". */
+  --gold: #2f7fc1;
+  --gold-2: #1f6aa8;
+  --ok: #1b7a4b;
+  --ok-soft: rgba(36, 147, 95, 0.1);
+  --good: var(--ok);
+  --bad: #b52f2f;
+  --bad-soft: rgba(201, 65, 65, 0.08);
+  --warn: #8a5a10;
+  --warn-soft: rgba(183, 121, 31, 0.1);
+  /* Queue bands. Each queue gets one quiet, semantic fill and an ink that
+     keeps its title above AA; the tint is surface, not decoration. */
+  --tone-review-bg: #f7ecd8;
+  --tone-review-ink: #6b4a11;
+  --tone-feedback-bg: #e3eef8;
+  --tone-feedback-ink: #1c5277;
+  --tone-drafts-bg: #edeaf7;
+  --tone-drafts-ink: #544487;
+  --tone-projects-bg: #e2f0ed;
+  --tone-projects-ink: #195e55;
+  --tone-activity-bg: #e9f0e3;
+  --tone-activity-ink: #335d2c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 6px 24px rgba(0, 0, 0, 0.09);
+  --float: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 14px rgba(0, 0, 0, 0.08);
+  --glass: rgba(255, 255, 255, 0.82);
+  --scrim: rgba(10, 12, 16, 0.32);
+  /* The hover peek lifts the rail over the page, so the page steps back under
+     a full wash, at the modal scrim's own weight. The first 0.18 pass read as
+     barely dimmed on the owner's display. */
+  --peek-scrim: rgba(10, 12, 16, 0.36);
+  /* Cast by the hover peek sheet onto the wash behind it: wide and soft off the
+     right edge, with a short contact shadow under the bottom. */
+  --peek-shadow:
+    0 16px 40px -8px rgba(16, 18, 24, 0.45),
+    0 3px 9px rgba(16, 18, 24, 0.13);
+  --gutter: #b5b8be;
+  --code: #2a2d33;
+  --cmd: #2774ae;
+  --math: #9a4fb8;
+  --cmt: #9aa0a8;
+}
+
+[data-theme="dark"] {
+  /* Neutral charcoal: a near-black rail under a lifted graphite panel, with
+     no green or blue cast. Saturation belongs to the accent and small status
+     marks, never to the large surfaces. */
+  --bg: #09090b;
+  --panel: #131215;
+  --raised: #1b1a1d;
+  --rail: var(--bg);
+  --rail-2: #111113;
+  --side-wash: #08090b;
+  --side-wash-end: #08090b;
+  --side-surface: #08090b;
+  /* A stochastic, sub-pixel grain keeps the near-black fields from banding on
+     OLED and gives the rail and panel the printed texture Linear has. The tile
+     is intentionally faint: it must never read as static or as a texture over
+     type, and it is only painted by the dark-mode surface rules. */
+  --surface-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.14'/%3E%3C/svg%3E");
+  --surface-grain-size: 180px;
+  --hover: rgba(255, 255, 255, 0.045);
+  --selected: rgba(255, 255, 255, 0.07);
+  --line: #232325;
+  /* The panel edge is the only thing separating two near-black surfaces.
+     At 49% of #1b1d20 it rendered as black-on-black; keep enough luminance
+     for the outline and the rail boundary to read. */
+  --panel-edge: #34343b;
+  --panel-hairline: 85%;
+  --panel-shadow-rgb: 0 0 0;
+  --panel-shadow-contact: 0.308;
+  --panel-shadow-cast: 0.372;
+  --line-2: #303034;
+  --split-line: #ffffff;
+  --t1: #f4f4f5;
+  --t2: #b8b7bd;
+  --t3: #8f8e94;
+  --t4: #8b8a91;
+  /* A lifted sky blue: readable as a link and as a fill on near-black, with a
+     near-black ink on top (contrast 5:1 at the smallest size we use). */
+  --accent: #4d9fdc;
+  --accent-soft: rgba(77, 159, 220, 0.16);
+  --on-accent: #05131f;
+  --ink: #3d8bc4;
+  --on-ink: #05131f;
+  --gold: #4d9fdc;
+  --gold-2: #3d8bc4;
+  --ok: #4cb782;
+  --ok-soft: rgba(76, 183, 130, 0.12);
+  --good: var(--ok);
+  --bad: #eb5757;
+  --bad-soft: rgba(235, 87, 87, 0.11);
+  --warn: #e0a84a;
+  --warn-soft: rgba(224, 168, 74, 0.12);
+  /* Queue bands in the dark palette: deep, low-chroma fills with the same
+     semantic hue as light, lifted only enough to read as a band. */
+  --tone-review-bg: #241f15;
+  --tone-review-ink: #dcc28b;
+  --tone-feedback-bg: #16202a;
+  --tone-feedback-ink: #a6c4d8;
+  --tone-drafts-bg: #201d29;
+  --tone-drafts-ink: #c0b4d8;
+  --tone-projects-bg: #14221f;
+  --tone-projects-ink: #9bc4bb;
+  --tone-activity-bg: #1a2117;
+  --tone-activity-ink: #b1c7a8;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.04), 0 12px 40px rgba(0, 0, 0, 0.6);
+  --float: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 6px 20px rgba(0, 0, 0, 0.55);
+  --glass: rgba(19, 18, 21, 0.86);
+  --scrim: rgba(0, 0, 0, 0.55);
+  /* Darker than the modal scrim: black over a dark page needs more alpha to
+     read as a step back at all. */
+  --peek-scrim: rgba(0, 0, 0, 0.6);
+  /* Black on a dark page barely reads as shadow, so the dark sheet also gets a
+     hairline rim to separate it from the wash. */
+  --peek-shadow:
+    0 16px 40px -8px rgba(0, 0, 0, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.07);
+  --gutter: #43464c;
+  --code: #d5d8dd;
+  --cmd: #8bb8e8;
+  --math: #e9b7ff;
+  --cmt: #6c6f76;
+}
+
+[data-theme="reading"] {
+  --bg: #f3eee4;
+  --panel: #fbf8f2;
+  --raised: #fffdf8;
+  --rail: var(--bg);
+  --rail-2: #f4eee3;
+  --side-wash: #f6f1e8;
+  --side-wash-end: #f6f1e8;
+  --side-surface: #f6f1e8;
+  --hover: rgba(0, 0, 0, 0.07);
+  --selected: rgba(0, 0, 0, 0.11);
+  --line: #e6ddcc;
+  --panel-edge: #e6ddcc;
+  --panel-hairline: 30%;
+  --panel-shadow-rgb: 60 40 10;
+  --panel-shadow-contact: 0.05;
+  --panel-shadow-cast: 0.115;
+  --line-2: #d8ccb6;
+  --split-line: #000000;
+  --t1: #2b2116;
+  --t2: #5a4b39;
+  --t3: #6f604d;
+  --t4: #796954;
+  --accent: #8c5a1e;
+  --accent-soft: rgba(140, 90, 30, 0.1);
+  --on-accent: #ffffff;
+  --ink: #3b2a17;
+  --on-ink: #fbf8f2;
+  --gold: #8c5a1e;
+  --gold-2: #7a4e18;
+  --ok: #197247;
+  --ok-soft: rgba(36, 147, 95, 0.1);
+  --good: var(--ok);
+  --bad: #b52f2f;
+  --bad-soft: rgba(201, 65, 65, 0.08);
+  --warn: #8a5a10;
+  --warn-soft: rgba(183, 121, 31, 0.1);
+  --glass: rgba(251, 248, 242, 0.85);
+  --scrim: rgba(60, 40, 10, 0.28);
+  --peek-scrim: rgba(60, 40, 10, 0.3);
+  --peek-shadow:
+    0 16px 40px -8px rgba(48, 32, 10, 0.4),
+    0 3px 9px rgba(48, 32, 10, 0.1);
+  --gutter: #c2b49c;
+  --code: #3b2f22;
+  --cmd: #8c5a1e;
+  --math: #7a4e8c;
+  --cmt: #a99a84;
+  --shadow: 0 1px 2px rgba(60, 40, 10, 0.06), 0 6px 24px rgba(60, 40, 10, 0.1);
+  --float: 0 1px 2px rgba(60, 40, 10, 0.06), 0 4px 14px rgba(60, 40, 10, 0.09);
+}
+
+:root {
+  --font: "Google Sans Flex", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fs-meta: 12px;
+  --lh-meta: 1.45;
+  --fs-body: 13px;
+  /* One size for every page title — the shared header crumb, the Drafts head
+     and the Exams head. Each used to set its own; the phone raises the token
+     once instead of three separate overrides drifting apart. */
+  --fs-page-title: var(--fs-body);
+  --lh-body: 1.5;
+  --fs-em: 14px;
+  --lh-em: 1.45;
+  --fs-lead: 15px;
+  --lh-lead: 1.45;
+  --fs-title: 22px;
+  --lh-title: 1.25;
+  --fs-display: 56px;
+  --lh-display: 1.05;
+  --fs-display-sm: 40px;
+  --lh-display-sm: 1.1;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 20px;
+  --s6: 24px;
+  --s7: 32px;
+  --s8: 48px;
+  --r-sm: 4px;
+  --r: 7px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-full: 999px;
+  --side: 244px;
+  --side-rail: 56px;
+  --header-h: var(--shell-header-h);
+  --row-h: 30px;
+  --btn-h: 28px;
+  --input-h: 32px;
+  --ease: var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+  --move: var(--motion-ease-curve-cubic-bezier-0-4-0-0-2-1);
+  --d1: var(--motion-duration-100);
+  --d2: var(--motion-duration-enter);
+  --d3: var(--motion-duration-layout);
+
+  /* ── Motion scale ─────────────────────────────────────────────────
+     One duration+easing pair per intent. Intent names are what keyframe
+     registry entries (v2/tokens/motion.js) point at, so an animation never
+     carries its own numbers. `--d1..--d3` stay as the v6 reference aliases;
+     new work should reference the intent tokens. */
+  --motion-duration-instant: var(--motion-duration-0);
+  --motion-duration-150: 150ms;
+  /* Deliberate, Linear-paced steps: a surface is readable while it opens,
+     and geometry settles instead of snapping. */
+  --motion-duration-enter: var(--motion-duration-220);
+  --motion-duration-exit: var(--motion-duration-160);
+  /* D-09: shell motion runs at a deliberate 220–280ms for surfaces that open
+     in place. The fold has its own longer beat below, so the rail, the page
+     edge and the title still arrive together. */
+  --motion-duration-emphasis: var(--motion-duration-240);
+  --motion-duration-layout: var(--motion-duration-280);
+  /* Linear's overlay scrim settles at ~330ms while its surface is already
+     readable by ~130ms; the backdrop owns the slow decay, not the panel. */
+  --motion-duration-scrim: var(--motion-duration-330);
+  --motion-duration-attention: var(--motion-duration-600);
+  --motion-ease-enter: var(--motion-ease-curve-cubic-bezier-0-25-0-1-0-);
+  --motion-ease-exit: var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+  --motion-ease-emphasis: var(--motion-ease-curve-cubic-bezier-0-4-0-0-2-1);
+  --motion-ease-scrim: var(--motion-ease-curve-cubic-bezier-0-25-0-1-0-);
+  /* Decay: the first frame is the fastest, then the curve spends most of the
+     beat settling. Layout surfaces keep this on the shared emphasis beat. */
+  --motion-ease-decay: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Fold: the rail, its labels, the page edge, the status bar and the header
+     clearance all run one 318.75ms beat, 85% of the previous 375ms. The curve
+     is a plain ease-out — full speed on the first frame, then a visible loss
+     of speed across the whole second half — so the fold decays into its finish
+     instead of snapping and stalling. No overshoot: the edge stops at its
+     final position. */
+  --motion-duration-fold: 318.75ms;
+  --motion-ease-fold: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --motion-ease-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --motion-ease-layout: var(--motion-ease-decay);
+  --motion-ease-attention: var(--motion-ease-curve-cubic-bezier-0-0-0-2-1);
+
+  /* Shell header sizes follow PROSE-V2-PLAN.md rather than v6.css. */
+  --shell-frame-pad: 10px;
+  --shell-header-h: 44px;
+  --shell-phone-header-h: 48px;
+  --shell-help-left: 190px;
+  --shell-help-bottom: 44px;
+  --shell-floaters-offset: 22px;
+  --shell-floaters-phone-right: 16px;
+  --shell-floaters-phone-bottom: 20px;
+  --shell-rail-width: var(--side-rail);
+
+  /* ── Icon geometry ──────────────────────────────────────────────── */
+  --icon-sm: 14px;
+  --icon-md: 16px;
+  --icon-lg: 18px;
+  --icon-stroke: 1.6;
+
+  /* ── Component geometry ─────────────────────────────────────────── */
+  --hairline: 0.5px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --dialog-w: 440px;
+  --tooltip-max-w: 240px;
+  --menu-w: 220px;
+
+  /* ── Raised edge ──────────────────────────────────────────────────
+     One hairline plus a lower cast for every raised control and card.
+     --panel-edge is resolved from Contrast, so both layers follow it. */
+  --edge-line: color-mix(in srgb, var(--panel-edge) 85%, transparent);
+  --edge-shadow:
+    0 1px 1px rgb(var(--panel-shadow-rgb, 21 22 28) / calc(var(--panel-shadow-contact, 0.045) * 0.85)),
+    0 3px 6px -4px rgb(var(--panel-shadow-rgb, 21 22 28) / calc(var(--panel-shadow-cast, 0.11) * 0.9));
+  --edge-shadow-card:
+    0 1px 1px rgb(var(--panel-shadow-rgb, 21 22 28) / var(--panel-shadow-contact, 0.045)),
+    0 4px 10px -6px rgb(var(--panel-shadow-rgb, 21 22 28) / var(--panel-shadow-cast, 0.11)),
+    0 12px 26px -18px rgb(var(--panel-shadow-rgb, 21 22 28) / calc(var(--panel-shadow-cast, 0.11) * 1.1));
+}

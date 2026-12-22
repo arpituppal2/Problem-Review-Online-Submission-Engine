@@ -1,0 +1,1334 @@
+.v2-prof {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  width: 100%;
+  padding: 22px 48px 40px;
+}
+
+.v2-prof--own {
+  padding-top: 24px;
+}
+
+/* Settings reuses the profile body under its own account header. */
+.v2-prof--embedded {
+  flex: none;
+  min-height: 0;
+  overflow: visible;
+  padding: 8px 0 0;
+}
+
+.v2-prof--embedded .v2-prof-head {
+  display: none;
+}
+
+.v2-prof-missing {
+  max-width: 560px;
+  padding: 24px 0;
+}
+
+.v2-prof-missing h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 450;
+  color: var(--t1);
+}
+
+.v2-prof-missing p {
+  margin: 0 0 12px;
+  color: var(--t3);
+}
+
+.v2-prof-missing a {
+  color: var(--t1);
+}
+
+.v2-prof-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.v2-app .v2-prof-head .av {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 500;
+  background: var(--ink);
+  color: var(--on-ink);
+  flex: none;
+}
+
+.v2-app .v2-app .v2-prof-head .av.alt {
+  background: #2466a6;
+  color: #fff;
+}
+
+.v2-prof-head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 450;
+  color: var(--t1);
+}
+
+.v2-prof-head .sub {
+  margin-top: 2px;
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+.v2-prof-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 36px;
+  margin-bottom: 24px;
+}
+
+.v2-prof-nums div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 74px;
+}
+
+.v2-prof-nums b {
+  font-size: 22px;
+  font-weight: 450;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.v2-prof-nums span {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+.v2-prof-nums .phone-lab {
+  display: none;
+}
+
+.v2-prof-chart {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r-md);
+  background: var(--panel);
+  padding: 14px 16px 10px;
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.v2-prof-growth-toggle[aria-expanded="true"] {
+  color: var(--t1);
+  background: var(--selected);
+}
+
+.v2-prof-chart .top {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin-bottom: 4px;
+}
+
+.v2-prof-chart h4 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 450;
+  color: var(--t1);
+}
+
+.v2-prof-chart .top .seg {
+  margin-left: auto;
+}
+
+.v2-prof-chart svg {
+  display: block;
+  width: 100%;
+  height: 230px;
+}
+
+.v2-prof-chart-empty {
+  margin: 0;
+  padding: 36px 0 26px;
+  color: var(--t3);
+  font-size: var(--fs-body);
+}
+
+.v2-prof-tip {
+  position: absolute;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--accent);
+  border: 0;
+  color: var(--on-accent);
+  box-shadow: none;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The graph mock lists the tabs vertically and starts the rows on an indent. */
+.v2-prof-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-bottom: var(--hairline) solid var(--line);
+  margin-bottom: 26px;
+}
+
+.v2-prof-tabs button {
+  width: max-content;
+  min-height: 34px;
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: left;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+  padding: 0;
+}
+
+.v2-prof-tabs button.on {
+  color: var(--t1);
+  font-weight: 450;
+}
+
+.v2-prof-tabs button:nth-child(2) {
+  margin-top: 4px;
+  color: var(--t3);
+}
+
+.v2-prof-rows {
+  padding-left: 48px;
+}
+
+.v2-prof-tr {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr) 64px 112px;
+  align-items: center;
+  gap: 12px;
+  height: 34px;
+  padding: 0 4px;
+  color: var(--t2);
+}
+
+.v2-prof-tr:hover {
+  background: var(--hover);
+  border-radius: var(--r);
+}
+
+.v2-prof-tr--link {
+  text-decoration: none;
+}
+
+.v2-prof-code {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+/* The review code is the row's link back to its problem. It keeps the code
+   tone at rest and only underlines under the pointer, so a column of reviews
+   does not read as a wall of links. */
+.v2-prof-review-head a.v2-prof-code {
+  color: var(--t2);
+  text-decoration: none;
+}
+
+.v2-prof-review-head a.v2-prof-code:hover,
+.v2-prof-review-head a.v2-prof-code:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.v2-prof-stmt {
+  color: var(--t1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-prof-stmt .katex-render-root {
+  white-space: nowrap;
+}
+
+.v2-prof-rate {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Your reviews: the record the author acts on, amendable until resolved. */
+.v2-prof-review {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 4px 12px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-prof-review:last-child {
+  border-bottom: none;
+}
+
+.v2-prof-review-head {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+
+.v2-prof-review-state {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+}
+
+.v2-prof-review-state.state-open {
+  color: var(--warn);
+}
+
+.v2-prof-review-state.state-endorsement {
+  color: var(--ok);
+}
+
+.v2-prof-review-when {
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-review-final {
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  padding: 2px 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+}
+
+.v2-prof-review-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-meta);
+  color: var(--t2);
+  padding: 3px 8px;
+  border-radius: var(--r);
+  transition: background var(--motion-duration-100) var(--motion-ease-enter);
+}
+
+.v2-prof-review-edit:hover {
+  background: var(--hover);
+}
+
+.v2-prof-review-stmt {
+  margin: 0;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-prof-review-text {
+  margin: 0;
+  color: var(--t1);
+  white-space: pre-wrap;
+}
+
+.v2-prof-review-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.v2-prof-review-tag button {
+  border: 0;
+  background: none;
+  padding: 0 1px;
+  color: var(--t3);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.v2-prof-review-tag button:hover {
+  color: var(--bad);
+}
+
+.v2-prof-review-reply {
+  margin: 0;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+
+.v2-prof-review-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.v2-prof-review-form textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--t1);
+  font: inherit;
+  line-height: 1.5;
+}
+
+.v2-prof-review-form textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.v2-prof-review-tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--panel);
+}
+
+.v2-prof-review-tagrow input {
+  flex: 1 1 140px;
+  min-width: 120px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--t1);
+  font: inherit;
+}
+
+.v2-prof-review-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-prof-review-actions select {
+  padding: 5px 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-meta);
+}
+
+.v2-prof-review-actions .primary {
+  margin-left: auto;
+}
+
+.v2-prof-review-error {
+  margin: 0;
+  color: var(--bad);
+  font-size: var(--fs-meta);
+}
+
+.v2-prof-review-empty {
+  margin: 0;
+  padding: 14px 4px;
+  color: var(--t3);
+}
+
+.v2-prof .stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--t2);
+}
+
+/* Public user profile */
+.v2-prof--other {
+  padding-top: 24px;
+}
+
+.v2-prof-ratings {
+  display: flex;
+  gap: 42px;
+  margin: 4px 0 10px;
+}
+
+.v2-prof-ratings div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v2-prof-ratings b {
+  font-size: 22px;
+  font-weight: 450;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-ratings span {
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+.v2-prof-note {
+  margin: 0 0 8px;
+  color: var(--t3);
+  font-size: var(--fs-body);
+}
+
+.v2-prof-stages {
+  margin: 0 0 20px;
+  color: var(--t2);
+  font-size: var(--fs-body);
+}
+
+.v2-prof-stages span {
+  margin-right: 8px;
+  color: var(--t3);
+}
+
+.v2-prof-tablehead,
+.v2-prof--other .v2-prof-tr {
+  grid-template-columns: 88px minmax(0, 1fr) 152px 64px;
+  gap: 18px;
+}
+
+.v2-prof-tablehead {
+  display: grid;
+  align-items: center;
+  height: 34px;
+  padding: 0 4px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+.v2-prof-tablehead span:nth-child(3),
+.v2-prof--other .v2-prof-tr .stage {
+  justify-self: start;
+}
+
+.v2-prof-tablehead span:last-child {
+  text-align: right;
+}
+
+@media (max-width: 720px) {
+  .v2-prof {
+    padding: 18px 22px 40px;
+  }
+
+  .v2-prof-head {
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+
+  .v2-app  .v2-app .v2-prof-head .av {
+    width: 56px;
+    height: 56px;
+    font-size: 17px;
+  }
+
+  .v2-prof-head h2 {
+    font-size: 24px;
+  }
+
+  .v2-prof-nums {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 28px;
+    margin-bottom: 26px;
+  }
+
+  .v2-prof-nums div.ready {
+    display: none;
+  }
+
+  .v2-prof-nums b {
+    font-size: 27px;
+  }
+
+  .v2-prof-nums .wide-lab {
+    display: none;
+  }
+
+  .v2-prof-nums .phone-lab {
+    display: inline;
+  }
+
+  .v2-prof-chart {
+    padding: 8px 10px 4px;
+    margin-bottom: 24px;
+  }
+
+  .v2-prof-chart .top {
+    display: none;
+  }
+
+  .v2-prof-chart svg {
+    height: 190px;
+  }
+
+  .v2-prof-chart-empty {
+    padding: 20px 0 14px;
+  }
+
+  .v2-prof-chart svg text,
+  .v2-prof-chart svg line {
+    display: none;
+  }
+
+  .v2-prof-tabs,
+  .v2-prof-rows {
+    display: none;
+  }
+
+  .v2-prof-ratings {
+    gap: 24px;
+  }
+
+  .v2-prof-ratings b {
+    font-size: 20px;
+  }
+
+  .v2-prof-tablehead,
+  .v2-prof--other .v2-prof-tr {
+    grid-template-columns: 76px minmax(0, 1fr) 66px;
+  }
+
+  .v2-prof-tablehead span:nth-child(3),
+  .v2-prof--other .v2-prof-tr .stage {
+    display: none;
+  }
+
+  .v2-app .v2-prof .v2-prof-head > .av {
+    width: 56px;
+    height: 56px;
+    font-size: 17px;
+  }
+}
+
+/* ── Profile desk: hero, stat cards, breakdown, submissions ───────── */
+
+.v2-prof {
+  width: 100%;
+}
+
+.v2-prof-shell {
+  width: min(100%, 1320px);
+  margin: 0 auto;
+}
+
+.v2-prof-hero {
+  padding: 20px 22px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.v2-prof-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.v2-app .v2-prof-identity .av {
+  display: grid;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.v2-prof-identity h2 {
+  margin: 0;
+  color: var(--t1);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.v2-prof-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+/* The dot is a separator, not another item: keep it tight to both neighbours
+   instead of inheriting the full 6px gap on either side. */
+.v2-prof-meta > span[aria-hidden="true"]:not(.v2-skel) {
+  margin: 0 2px;
+  color: var(--t4);
+}
+
+.v2-prof-meta--loading {
+  gap: 8px;
+}
+
+.v2-prof-meta .v2-prof-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--t2);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.v2-prof-meta .v2-prof-elo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.v2-prof-meta .v2-prof-elo b {
+  color: var(--t1);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-bio {
+  margin: 8px 0 0;
+  color: var(--t3);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.v2-prof-edit {
+  margin-left: auto;
+  flex: none;
+}
+
+.v2-prof-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.v2-prof-stat {
+  padding: 11px 14px 12px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 10px;
+  background: var(--raised);
+}
+
+.v2-prof-stat span {
+  display: block;
+  color: var(--t3);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-prof-stat b {
+  display: block;
+  margin-top: 3px;
+  color: var(--t1);
+  font-size: 22px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.v2-prof-stat.is-points b {
+  color: var(--accent);
+}
+
+/* Filled tabs, the workspace's one tab language (CH-34/CH-295). An underline
+   would curve at both ends because every shell button inherits a 6px radius,
+   and an accent rule is decoration where this desk only signals state. */
+.v2-prof-tabbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 18px 0 14px;
+}
+
+.v2-prof-tabbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-prof-tabbar button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-prof-tabbar button.on,
+.v2-prof-tabbar button.on:hover {
+  background: var(--selected);
+  color: var(--t1);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.v2-prof-tabbar .v2-prof-count {
+  min-width: 0;
+  height: auto;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--t3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-tabbar button.on .v2-prof-count {
+  color: var(--t2);
+}
+
+/* The hero card and the first section below it must not share an edge. */
+.v2-prof-hero + .v2-prof-body {
+  margin-top: 16px;
+}
+
+.v2-prof-body {
+  display: grid;
+  grid-template-columns: 264px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+/* Both columns start on the same line. A late-loading card in the rail must
+   not create an implicit second row and drop the whole sidebar below the
+   submissions card. */
+.v2-prof-body > .v2-prof-side,
+.v2-prof-body > main {
+  grid-row: 1;
+}
+
+.v2-prof-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.v2-prof-card {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 12px;
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.v2-prof-cardhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-prof-cardhead .v2-prof-count {
+  margin-left: auto;
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--selected);
+  color: var(--t2);
+  font-size: 10.5px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-breakdown {
+  padding: 4px 14px 0;
+}
+
+.v2-prof-breakdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  /* The pill needs air inside the row and inside the selected wash. The
+     negative margin keeps the row full-bleed against the card padding. */
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  min-height: 38px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-meta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-prof-breakdown button:hover,
+.v2-prof-breakdown button.on {
+  color: var(--t1);
+}
+
+/* Selection is the wash and the weight: no accent stripe on the leading
+   edge and no accent-outlined pill — both read as a tab glued to the row
+   rather than a chosen row. The focus ring below stays, because it is
+   keyboard affordance, not decoration. */
+.v2-prof-breakdown button.on {
+  border-radius: 6px;
+  background: var(--selected);
+  color: var(--t1);
+  font-weight: 600;
+}
+
+.v2-prof-breakdown button.on .v2-prof-pill {
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.v2-prof-breakdown button.on .v2-prof-mult {
+  color: var(--t2);
+}
+
+.v2-prof-breakdown button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.v2-prof-breakdown .v2-prof-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 21px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--t2);
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.v2-prof-breakdown .v2-prof-mult {
+  margin-left: 6px;
+  color: var(--t4);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-breakdown .v2-prof-value {
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 0 12px;
+  color: var(--t3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-prof-total b {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Filters never squeeze the search below a usable width: when the rail is
+   narrow the row wraps and the search keeps its own line instead of shrinking
+   to the magnifier. */
+.v2-prof-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--raised);
+}
+
+.v2-prof-filterline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--panel);
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-prof-filterline__label {
+  margin-right: 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.v2-prof-filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--selected);
+  color: var(--t1);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.v2-prof-filterchip:hover {
+  border-color: var(--accent);
+}
+
+.v2-prof-filterchip span {
+  color: var(--t3);
+  font-size: 13px;
+  line-height: 1;
+}
+
+.v2-prof-filterclear {
+  margin-left: auto;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.v2-prof-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 220px;
+  gap: 7px;
+  min-width: 220px;
+  height: 30px;
+  padding: 0 9px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--t3);
+}
+
+.v2-prof-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: 12px;
+}
+
+.v2-prof-controls select {
+  flex: 0 0 auto;
+  height: 30px;
+  max-width: 150px;
+  padding: 0 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+}
+
+.v2-prof-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-bottom: var(--hairline) solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+
+.v2-prof-row:last-child {
+  border-bottom: 0;
+}
+
+.v2-prof-row:hover {
+  background: var(--hover);
+}
+
+.v2-prof-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.v2-prof-row__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.v2-prof-row__id {
+  color: var(--t3);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.v2-prof-topic,
+.v2-prof-row__elo {
+  display: inline-flex;
+  align-items: center;
+  height: 19px;
+  padding: 0 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--t2);
+  font-size: 10.5px;
+}
+
+.v2-prof-row__elo {
+  color: var(--t2);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-prof-row__elo em {
+  margin-left: 3px;
+  color: var(--t4);
+  font-style: normal;
+  font-size: 10px;
+}
+
+.v2-prof-row__stmt {
+  overflow: hidden;
+  color: var(--t1);
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-prof-row__side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.v2-prof-row__stage {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--t2);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.v2-prof-row__date {
+  color: var(--t3);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v2-prof-empty {
+  padding: 26px 16px;
+  color: var(--t3);
+  font-size: var(--fs-body);
+}
+
+@media (max-width: 1100px) {
+  .v2-prof-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-prof-body > .v2-prof-side,
+  .v2-prof-body > main {
+    grid-row: auto;
+  }
+
+  .v2-prof-side {
+    order: 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .v2-prof-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .v2-prof-identity {
+    flex-wrap: wrap;
+  }
+
+  .v2-prof-edit {
+    margin-left: 0;
+  }
+
+  .v2-prof-controls {
+    flex-wrap: wrap;
+  }
+
+  .v2-prof-search {
+    flex: 1 1 100%;
+  }
+
+  .v2-prof-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .v2-prof-row__side {
+    justify-content: flex-start;
+  }
+}
+
+.v2-edit-profile {
+  width: min(560px, calc(100vw - 32px));
+}
+
+.v2-edit-profile__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.v2-edit-profile__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.v2-edit-profile__photo {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.v2-edit-profile__avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--selected);
+  color: var(--t2);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.v2-edit-profile__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.v2-edit-profile__photo-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.v2-edit-profile__photo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v2-edit-profile__code {
+  max-width: 110px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-edit-profile__textarea {
+  min-height: 74px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.v2-edit-profile .v2-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.v2-prof-identity-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.v2-prof-reviewlist {
+  padding: 0 14px;
+}

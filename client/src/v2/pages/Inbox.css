@@ -1,0 +1,1644 @@
+/* Inbox — 2-column layout preserving global sidebar invariant */
+
+.v2-inbox-shell {
+  --inbox-list-base: clamp(340px, 26vw, 400px);
+  --inbox-list-w: var(--inbox-list-base);
+  --inbox-split: color-mix(in srgb, var(--line) 80%, transparent);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.v2-inbox-divider { display: none; }
+
+.v2-inbox {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--inbox-list-w) 0 minmax(0, 1fr);
+  position: relative;
+}
+
+/* Folding the left rail moves the panel's left edge and widens it by the same
+   amount. Give that width to the selector, not the reading pane: the split and
+   everything right of it keep their x, so only the selector extends. */
+.v2-app[data-collapsed="1"]:not([data-side="right"]) .v2-inbox-shell {
+  --inbox-list-w: calc(var(--inbox-list-base) + var(--side) - var(--shell-frame-pad));
+}
+
+@media (max-width: 768px) {
+  .v2-inbox {
+    grid-template-columns: 1fr;
+  }
+}
+
+.v2-inbox-bar-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--surface-bg, rgba(255, 255, 255, 0.5));
+  overflow-x: auto;
+  flex: none;
+}
+
+.v2-inbox-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--raised);
+  color: var(--t2);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--d1) var(--ease);
+}
+
+.v2-inbox-tab:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-inbox-tab.on {
+  background: var(--selected);
+  border-color: var(--edge-line);
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-inbox-tab .n {
+  font-size: 11px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--line);
+  color: var(--t2);
+}
+
+.v2-inbox-tab.on .n {
+  background: var(--selected);
+  color: var(--accent);
+}
+
+.v2-inbox-rail-top {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px 6px;
+}
+
+.v2-inbox-rail-top button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v2-inbox-rail-top button:hover {
+  color: var(--t2);
+}
+
+@media (max-width: 600px) {
+  .v2-inbox-rail-top button {
+    min-width: 48px;
+  }
+}
+
+.v2-inbox-filters .grp {
+  margin: 8px 8px 4px;
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-inbox-filters .it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--row-h);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+}
+
+.v2-inbox-filters .it:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-inbox-filters .it.on {
+  background: var(--selected);
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-inbox-filters .it .n {
+  margin-left: auto;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  font-weight: 400;
+}
+
+/* Title at the panel's left edge, tools at its right edge, and a rule that
+   stops at the split so the vertical handle cuts it off. */
+.v2-hdr--inbox .v2-hdr__actions { margin-left: auto; }
+.v2-hdr--inbox .r { display: none; }
+.v2-inbox-tool[aria-pressed="true"] {
+  background: var(--selected);
+  color: var(--t1);
+}
+
+@media (min-width: 901px) {
+  /* The shared header clears the fold control with padding; inside the
+     list-sized grid that padding would push the tools past the split. */
+  .v2-app[data-collapsed="1"] .v2-inbox-shell .v2-hdr--inbox {
+    padding-left: 0;
+  }
+
+  .v2-app[data-collapsed="1"] .v2-inbox-shell .v2-hdr--inbox .v2-crumb {
+    padding-left: 52px;
+  }
+
+  .v2-app .v2-inbox-shell .v2-hdr--inbox {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--inbox-list-w) 12px minmax(0, 1fr);
+    align-items: center;
+    gap: 0;
+    padding: 0;
+    border-bottom: 0;
+    /* The action cluster is right-aligned inside the list column, so its x is
+       the panel's edge plus this column. Both must run the fold's 319ms curve:
+       on the older 240ms layout beat the tools arrived first and then rode the
+       panel back, which read as a trail after the page had stopped. */
+    transition: grid-template-columns var(--motion-duration-fold) var(--motion-ease-fold);
+  }
+
+  .v2-inbox-shell .v2-hdr--inbox::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--inbox-list-w);
+    height: 1px;
+    background: var(--line);
+    transition: width var(--motion-duration-fold) var(--motion-ease-fold);
+  }
+
+  /* The split is drawn once, here: a real full-height layer, because a
+     header-only pseudo element was not reliably painted above the header in
+     the desk shell. The resizer below is hit area only — it paints nothing. */
+  .v2-inbox-divider {
+    display: block;
+    position: absolute;
+    left: var(--inbox-list-w);
+    top: 0;
+    bottom: 0;
+    /* The split is painted, not bordered: it has to sit on the same hairline
+       as the edges around it or it reads as the only 1px line on the desk. */
+    width: var(--hairline);
+    background: var(--inbox-split);
+    pointer-events: none;
+    z-index: 6;
+    transition: left var(--motion-duration-fold) var(--motion-ease-fold);
+  }
+
+  /* A drag writes the new split every pointer move while the grid stops
+     animating, so the one line must stop animating too or it trails the hand. */
+  .v2-inbox-shell:has(.v2-inbox.is-resizing) .v2-inbox-divider {
+    transition: none;
+  }
+
+  /* The header's tools and its rule read the same variable the hand writes, so
+     they must drop their easing for the drag too. */
+  .v2-inbox-shell:has(.v2-inbox.is-resizing) .v2-hdr--inbox,
+  .v2-inbox-shell:has(.v2-inbox.is-resizing) .v2-hdr--inbox::after {
+    transition: none;
+  }
+
+  .v2-inbox-shell .v2-hdr--inbox .v2-crumb {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+    padding-left: 16px;
+  }
+
+  .v2-inbox-shell .v2-hdr--inbox .v2-hdr__actions {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: end;
+    margin-left: 0;
+    padding-right: 12px;
+  }
+
+  /* The panel's left edge and the selector's width change by equal opposites
+     on the same fold curve, so their sum — the split position — stays still      for the whole 319ms instead of drifting on two different clocks. */
+  .v2-inbox {
+    transition: grid-template-columns var(--motion-duration-fold) var(--motion-ease-fold);
+  }
+}
+
+.v2-inbox-list {
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 0 10px;
+}
+
+.v2-inbox-list > section + section {
+  margin-top: 10px;
+}
+
+/* The two shelves are a visible switch, not an option hidden behind the
+   toolbar: a done message has to be findable after it leaves Inbox. */
+.v2-inbox-shelfbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 10px;
+  flex: none;
+}
+
+.v2-inbox-shelfbar .v2-inbox-tab {
+  height: 28px;
+  box-shadow: none;
+}
+
+.v2-inbox-shelfbar .v2-inbox-tab .n {
+  min-width: 16px;
+  text-align: center;
+}
+
+.v2-inbox-undo {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(560px, calc(100% - 32px));
+  padding: 8px 9px 8px 12px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  color: var(--t2);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.v2-inbox-undo b {
+  color: var(--t1);
+  font-weight: 600;
+}
+
+.v2-inbox-undo__view,
+.v2-inbox-undo__action,
+.v2-inbox-undo__close {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.v2-inbox-undo__action {
+  padding: 3px 7px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 5px;
+  background: var(--accent-soft);
+}
+
+.v2-inbox-undo__close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  color: var(--t4);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.v2-inbox-undo__view:hover,
+.v2-inbox-undo__action:hover,
+.v2-inbox-undo__close:hover {
+  color: var(--t1);
+}
+
+.v2-inbox-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--scrim);
+}
+
+.v2-inbox-confirm {
+  width: min(430px, 100%);
+  padding: 20px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.v2-inbox-confirm h2 {
+  margin: 0;
+  color: var(--t1);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.v2-inbox-confirm p {
+  margin: 8px 0 18px;
+  color: var(--t3);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.v2-inbox-confirm__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.v2-inbox-resizer {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .v2-inbox-resizer {
+    --resize-y: 50%;
+    position: relative;
+    z-index: 5;
+    display: block;
+    justify-self: start;
+    align-self: stretch;
+    width: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .v2-inbox-resizer::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 2px;
+    background: var(--split-line);
+    opacity: 0;
+    transition: opacity var(--motion-duration-120) var(--motion-ease-linear);
+  }
+
+  .v2-inbox-resizer:hover::before,
+  .v2-inbox-resizer:focus-visible::before,
+  .v2-inbox.is-resizing .v2-inbox-resizer::before {
+    opacity: 1;
+    background: var(--accent);
+  }
+
+  .v2-inbox-resizer:focus-visible {
+    outline: none !important;
+  }
+
+  .v2-inbox.is-resizing {
+    cursor: col-resize;
+    user-select: none;
+    transition: none;
+  }
+}
+
+.v2-inbox-day {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t3);
+}
+
+.v2-inbox-day em {
+  color: var(--t4);
+  font-style: normal;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Notifications in one day read as a list, not a floating stack of times.
+   Consecutive rows carry a full-width hairline on the list's own rule token;
+   the first row in a group is already separated by its day header. */
+.v2-inbox-row-item + .v2-inbox-row-item .v2-inbox-row::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--hairline);
+  background: var(--line);
+  pointer-events: none;
+}
+
+.v2-inbox-row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  width: 100%;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Inset feedback, like the rail and the archive: a contained pill instead of
+   a full-width band. */
+.v2-inbox-row::before {
+  content: "";
+  position: absolute;
+  inset: 2px 6px;
+  z-index: -1;
+  border-radius: 6px;
+  background: transparent;
+  pointer-events: none;
+  transition: background-color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-inbox-row:hover::before {
+  background: var(--hover);
+}
+
+.v2-inbox-row.on::before {
+  background: var(--selected);
+}
+
+.v2-inbox-row.picked::before {
+  background: var(--accent-soft);
+}
+
+.v2-inbox .v2-inbox-row .v2-inbox-av {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  margin: 0 4px 0 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--av-tone, #7b818c) 18%, transparent);
+  color: color-mix(in srgb, var(--av-tone, #7b818c) 88%, var(--t1));
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.v2-inbox .v2-inbox-row .v2-inbox-av.tone-1 { --av-tone: #8e72d6; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.tone-2 { --av-tone: #c05f8a; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.tone-3 { --av-tone: #3f8f7f; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.tone-4 { --av-tone: #c47a2c; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.tone-5 { --av-tone: #6b76c9; }
+
+/* The glyph is the notification's type, so its hue has to mean the same thing
+   on every row instead of cycling with the row index. */
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-review-needed { --av-tone: #c47a2c; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-review { --av-tone: #5b8fc9; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-endorse { --av-tone: #c05f8a; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-mention { --av-tone: #8e72d6; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-reply { --av-tone: #5b8fc9; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-testsolve { --av-tone: #3f8f7f; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-placement { --av-tone: #3f8f7f; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-exam { --av-tone: #6b76c9; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-invite { --av-tone: #6b76c9; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-resolved { --av-tone: #3f8f7f; }
+.v2-inbox .v2-inbox-row .v2-inbox-av.kind-notice { --av-tone: #7b818c; }
+
+.v2-inbox-row .ttl {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--t2);
+}
+
+.v2-inbox-row.unread .ttl {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-inbox-row .v2-inbox-meta {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+}
+
+.v2-inbox-row .when {
+  display: block;
+  width: 30px;
+  flex: none;
+  text-align: right;
+  font-size: var(--fs-meta);
+  color: var(--t4);
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-inbox-row .ud {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  flex: none;
+  background: transparent;
+}
+
+.v2-inbox-row.unread .ud {
+  background: var(--accent);
+}
+
+.v2-inbox-cb {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--line-2);
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--on-ink);
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.v2-inbox-cb.on {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+/* The reading pane owns a fixed breadcrumb rail and a scrolling body. The
+   breadcrumb stays visible while the review moves, the way a Linear issue's
+   top bar does. */
+.v2-inbox-detail {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+/* On a split wide enough to hold both groups, the detail bar joins the page
+   header row instead of stepping down into a second band. The list keeps its
+   own header below the shell bar. */
+@media (min-width: 901px) {
+  .v2-inbox-detail { overflow: visible; }
+  .v2-inbox-shell .v2-page { overflow: visible !important; }
+  .v2-inbox-detail__body { overflow: auto; }
+
+  @container (min-width: 700px) {
+    .v2-inbox-detail .v2-inbox-detail__top {
+      position: absolute;
+      top: calc(-1 * var(--shell-header-h));
+      left: 0;
+      right: 0;
+      height: var(--shell-header-h);
+      min-height: var(--shell-header-h);
+      padding: 0 24px;
+      z-index: 5;
+    }
+  }
+}
+
+.v2-inbox-detail__top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+  min-height: 52px;
+  padding: 0 24px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--panel);
+}
+
+.v2-inbox-detail__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--t3);
+  font-size: 12px;
+}
+
+.v2-inbox-crumb-chev {
+  flex: none;
+  color: var(--t4);
+}
+
+.v2-inbox-crumb-kind {
+  flex: none;
+  color: var(--t2);
+  font-size: 12px;
+}
+
+.v2-inbox-crumb-sep {
+  flex: none;
+  padding: 0 2px;
+  color: var(--t4);
+}
+
+.v2-inbox-crumb-current {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t1);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-inbox-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  grid-template-rows: minmax(0, 1fr);
+  align-items: stretch;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.v2-inbox-main {
+  min-width: 0;
+  padding: 30px 42px 54px 34px;
+}
+
+/* The reading measure, not the window, decides how the review sits. A folded
+   rail gives the pane more room; at narrow widths the action group gets its
+   own row under the breadcrumb. */
+@container (max-width: 560px) {
+  .v2-inbox-detail__top {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 20px;
+  }
+
+  .v2-inbox-detail__bar {
+    flex: 1 1 100%;
+  }
+
+  .v2-inbox-detail__bar-actions {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-end;
+  }
+}
+
+.v2-inbox-headline {
+  display: block;
+  min-width: 0;
+}
+
+.v2-inbox-detail h2 {
+  margin: 0;
+  max-width: 760px;
+  font-size: 27px;
+  font-weight: 550;
+  line-height: 1.25;
+  color: var(--t1);
+  letter-spacing: -0.035em;
+}
+
+.v2-inbox-sub {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--t3);
+  font-size: 12.5px;
+}
+
+.v2-inbox-sub time {
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-inbox .v2-inbox-sub .av {
+  width: 20px;
+  height: 20px;
+  font-size: 8px;
+}
+
+.v2-inbox-sub b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-inbox-section-label {
+  margin: 26px 0 10px;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v2-inbox-statement {
+  max-width: 760px;
+}
+
+.v2-inbox-stem {
+  padding: 18px 20px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--t2);
+  font-size: 14.5px;
+  line-height: 1.7;
+}
+
+.v2-inbox-preview-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 720px;
+}
+
+.v2-inbox-preview-loading span {
+  display: block;
+  height: 10px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.v2-inbox-preview-loading span:first-child { width: 72%; }
+.v2-inbox-preview-loading span:last-child { width: 46%; }
+
+.v2-inbox-quote {
+  margin-top: 20px;
+  max-width: 760px;
+  color: var(--t1);
+  font-size: 15.5px;
+  line-height: 1.65;
+  letter-spacing: -0.004em;
+}
+
+.v2-inbox-att {
+  margin-top: 10px;
+  color: var(--t3);
+  font-size: 12.5px;
+}
+
+.v2-inbox-att b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+/* What the linked problem is, as facts rather than a generated sentence:
+   its code, stage, Elo, endorsements, exam placement and tags in one row. */
+.v2-inbox-facts {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.v2-inbox-facts__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  row-gap: 7px;
+}
+
+.v2-inbox-facts__id {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--t3);
+}
+
+/* Facts are a quiet line, not a toolbar. Linear reserves its bordered chips
+   for tags; four outlined pills make the metadata louder than the message. */
+.v2-inbox-pill {
+  display: inline-flex;
+  align-items: center;
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--t3);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.v2-inbox-pill--elo {
+  color: var(--t3);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-inbox-facts__id + .v2-inbox-pill::before,
+.v2-inbox-pill + .v2-inbox-pill::before {
+  content: "·";
+  padding-right: 5px;
+  color: var(--t4);
+  font-weight: 400;
+}
+
+/* Tag chips are complete labels. The old facts line inserted a separator
+   before the first tag; that dot is not part of “Algebra.” */
+.v2-inbox-tag::before {
+  content: none;
+}
+
+.v2-inbox-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.v2-inbox-actions--top {
+  order: -1;
+  width: 100%;
+  margin: 0 0 16px;
+  justify-content: flex-end;
+}
+
+.v2-inbox-detail .btn {
+  height: 30px;
+  min-height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+}
+
+.v2-inbox-detail__top .btn {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 13px;
+}
+
+.v2-inbox-inspector {
+  min-width: 0;
+  padding: 30px 24px 48px;
+  border-left: var(--hairline) solid var(--line);
+}
+
+.v2-inbox-inspector__section + .v2-inbox-inspector__section {
+  margin-top: 30px;
+  padding-top: 24px;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-inbox-inspector__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v2-inbox-inspector__code {
+  overflow: hidden;
+  color: var(--t4);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.v2-inbox-property {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 28px;
+  padding: 3px 0;
+}
+
+.v2-inbox-property__label {
+  flex: none;
+  color: var(--t3);
+  font-size: 11.5px;
+}
+
+.v2-inbox-property__value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--t1);
+  font-size: 11.5px;
+  line-height: 1.45;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.v2-inbox-inspector__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+@container (max-width: 720px) {
+  .v2-inbox-detail__body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    align-items: start;
+  }
+
+  .v2-inbox-main {
+    padding: 26px 24px 34px;
+  }
+
+  .v2-inbox-inspector {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px;
+    min-height: 0;
+    padding: 24px;
+    border-top: var(--hairline) solid var(--line);
+    border-left: 0;
+  }
+
+  .v2-inbox-inspector__section + .v2-inbox-inspector__section {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@container (max-width: 520px) {
+  .v2-inbox-inspector {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .v2-inbox-inspector__section + .v2-inbox-inspector__section {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: var(--hairline) solid var(--line);
+  }
+}
+
+/* Inbox actions carry hierarchy through tone and weight, but a raised button
+   still keeps its hairline: the shadow adds depth, it does not replace the top
+   edge. Making the border transparent left “Mark done” looking cut off. */
+.v2-inbox .btn.primary {
+  border: 0;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.v2-inbox .btn.secondary {
+  background: transparent;
+  color: var(--t2);
+}
+
+.v2-inbox .btn.secondary:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-inbox-empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: var(--t3);
+  padding: 40px 24px;
+  min-height: 100%;
+}
+
+.v2-inbox-empty__icon {
+  width: 52px;
+  height: 52px;
+  color: var(--t4);
+  opacity: 0.75;
+}
+
+.v2-inbox-empty__label {
+  margin-top: 14px;
+  color: var(--t3);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.v2-inbox-note {
+  padding: 16px;
+  color: var(--t3);
+  font-size: var(--fs-body);
+}
+
+.v2-inbox-bulk {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0 6px 0 14px;
+  border-radius: 11px;
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--shadow);
+  color: var(--t1);
+  white-space: nowrap;
+  z-index: 9;
+}
+
+.v2-inbox-bulk > button,
+.v2-inbox-bulk > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.v2-inbox-bulk > button:hover {
+  background: var(--hover);
+}
+
+.v2-inbox-bulk .sep {
+  width: 1px;
+  height: 18px;
+  padding: 0;
+  background: var(--line);
+  margin: 0 4px;
+}
+
+.v2-inbox-bulk b {
+  font-weight: 500;
+  padding-right: 4px;
+}
+
+/* The first crumb names the surface the reading pane belongs to. It is text,
+   not a control, so it has no hover, focus or cursor affordance. */
+.v2-app .v2-inbox-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  margin-left: -6px;
+  padding: 0 6px 0 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 12px;
+}
+
+.v2-inbox-detail__bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  margin-left: auto;
+}
+
+@media (max-width: 900px) {
+  .v2-inbox {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .v2-inbox[data-detail="1"] .v2-inbox-detail {
+    grid-row: 1 / 3;
+    overflow: hidden;
+  }
+
+  .v2-inbox-filters {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 4px;
+    border-right: 0;
+    border-bottom: var(--hairline) solid var(--line);
+    padding: 6px 12px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+
+  .v2-inbox-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .v2-inbox-filters .grp {
+    display: none;
+  }
+
+  .v2-inbox-filters .it {
+    flex: none;
+    width: auto;
+    height: 48px;
+    padding: 0 10px;
+    border-radius: 999px;
+  }
+
+  .v2-inbox-list {
+    border-right: 0;
+  }
+
+  .v2-inbox[data-detail="1"] .v2-inbox-filters,
+  .v2-inbox[data-detail="1"] .v2-inbox-list {
+    display: none;
+  }
+
+  .v2-inbox-detail {
+    display: none;
+    padding: 0;
+  }
+
+  .v2-inbox[data-detail="1"] .v2-inbox-detail {
+    display: flex;
+  }
+
+  /* With the selector hidden, the detail is the page. The desktop reading
+     measure would leave most of it empty, so let the copy use the width. */
+  .v2-inbox-detail h2,
+  .v2-inbox-stem,
+  .v2-inbox-quote {
+    max-width: none;
+  }
+
+  .v2-inbox-back {
+    display: inline-flex;
+  }
+}
+.v2-inbox-selectall {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 14px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+.v2-inbox-selectall span:last-child { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+/* ── Stage 2 · three-pane Inbox (list · canvas · inspector) ─────────────── */
+.v2-inbox-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 8px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.v2-inbox-tools {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.v2-inbox-tool {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  color: var(--t3);
+}
+.v2-inbox-tool:hover { color: var(--t1); }
+.v2-inbox-tool[aria-expanded="true"] { background: var(--selected); color: var(--t1); }
+.v2-inbox-tool.has-filter { color: var(--t1); }
+.v2-inbox-tool__count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 12px;
+  height: 12px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-ink);
+  font-size: 8px;
+  font-weight: 600;
+  line-height: 12px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--bg);
+}
+
+.v2-inbox-panel {
+  top: calc(100% + 7px);
+  width: 270px;
+  max-width: min(270px, calc(100vw - 28px));
+  padding: 5px;
+}
+.v2-inbox-panel.is-filter { width: 252px; }
+.v2-inbox-display__menu.v2-inbox-panel {
+  left: 0;
+  right: auto;
+  transform-origin: top left;
+}
+@media (max-width: 600px) {
+  .v2-inbox-display__menu.v2-inbox-panel {
+    left: 0;
+    right: auto;
+    transform-origin: top left;
+  }
+}
+
+@media (max-width: 600px) {
+  .v2-hdr--inbox .v2-crumb b {
+    font-size: var(--fs-page-title);
+    font-weight: 550;
+    letter-spacing: -0.02em;
+  }
+
+  .v2-inbox-day {
+    height: 42px;
+    padding: 0 40px;
+    font-size: 12.5px;
+  }
+
+  .v2-inbox-row {
+    height: 58px;
+    padding: 0 40px;
+    gap: 12px;
+  }
+
+  .v2-inbox-row .v2-inbox-meta {
+    gap: 12px;
+  }
+
+  .v2-inbox .v2-inbox-row .v2-inbox-av {
+    width: 30px;
+    height: 30px;
+    font-size: 10px;
+  }
+
+  .v2-inbox-row .ttl {
+    font-size: 15px;
+    font-weight: 450;
+  }
+
+  .v2-inbox-row.unread .ttl {
+    font-weight: 550;
+  }
+
+  .v2-inbox-row .when {
+    width: 38px;
+    font-size: 12.5px;
+  }
+
+  .v2-inbox-row .ud {
+    width: 6px;
+    height: 6px;
+  }
+
+  .v2-inbox-detail {
+    padding: 0;
+  }
+
+  .v2-inbox-detail h2 {
+    font-size: 22px;
+  }
+
+  .v2-inbox-detail .btn {
+    height: 44px;
+    min-height: 44px;
+    padding: 0 15px;
+    font-size: 13.5px;
+  }
+
+  .v2-inbox-back {
+    min-height: 32px;
+    flex: none;
+  }
+
+  .v2-inbox-detail__top {
+    padding: 10px 20px;
+  }
+}
+
+.v2-inbox-filter__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 2px 8px 3px;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+}
+.v2-inbox-filter__clear {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.v2-inbox-filter__clear:hover { background: var(--hover); color: var(--t1); }
+.v2-inbox-filter__row,
+.v2-inbox-filter__back {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-inbox-filter__row:hover,
+.v2-inbox-filter__back:hover { background: var(--hover); color: var(--t1); }
+.v2-inbox-filter__row > svg:first-child { flex: none; color: var(--t3); }
+.v2-inbox-filter__row > svg:last-child { flex: none; margin-left: auto; color: var(--t4); }
+.v2-inbox-filter__value {
+  margin-left: auto;
+  max-width: 88px;
+  overflow: hidden;
+  color: var(--t3);
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-inbox-filter__value + svg { margin-left: 6px; }
+.v2-inbox-filter__back {
+  color: var(--t1);
+  font-weight: 500;
+}
+.v2-inbox-filter__back svg { flex: none; color: var(--t3); }
+.v2-inbox-filter__options { max-height: 300px; overflow-y: auto; padding: 2px; }
+.v2-inbox-filter__options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-inbox-filter__options button:hover { background: var(--hover); color: var(--t1); }
+.v2-inbox-filter__options button.on { background: var(--selected); color: var(--t1); }
+.v2-inbox-filter__options button svg { color: var(--accent); }
+
+.v2-inbox-options__group {
+  padding: 4px 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+.v2-inbox-options__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+}
+.v2-inbox-options__row select {
+  max-width: 126px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 5px;
+  background: var(--hover);
+  color: var(--t1);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+.v2-inbox-options__toggle { cursor: pointer; }
+.v2-inbox-options__toggle:hover { background: var(--hover); }
+.v2-inbox-options__switch {
+  display: flex;
+  align-items: center;
+  width: 26px;
+  height: 15px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--line-2);
+  transition: background-color var(--d1) var(--ease);
+}
+.v2-inbox-options__switch i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--raised);
+  transition: transform var(--d1) var(--ease);
+}
+.v2-inbox-options__switch.on { background: var(--accent); }
+.v2-inbox-options__switch.on i { transform: translateX(11px); }
+.v2-inbox-options__quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px 4px;
+  border-bottom: 0;
+}
+.v2-inbox-options__quick button {
+  height: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+.v2-inbox-options__quick button:hover:not(:disabled) { background: var(--hover); color: var(--t1); }
+.v2-inbox-options__quick button:disabled { opacity: 0.38; cursor: default; }
+.v2-inbox-options__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-top: var(--hairline) solid var(--line);
+  border-radius: 0 0 4px 4px;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.v2-inbox-options__link:hover { background: var(--hover); }
+.v2-inbox-options__link svg:first-child { color: var(--t3); }
+.v2-inbox-options__link svg:last-child { margin-left: auto; color: var(--t4); }
+
+.v2-inbox-diff {
+  margin: 14px 0 4px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.v2-inbox-diff__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--hover);
+  color: var(--t2);
+  font-size: 11px;
+}
+.v2-inbox-diff__head em { color: var(--t4); font-style: normal; font-variant-numeric: tabular-nums; }
+.v2-inbox-diff__body {
+  max-height: 260px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 4px 0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.v2-inbox-diff__line { display: flex; gap: 8px; padding: 0 10px; color: var(--t2); }
+.v2-inbox-diff__line .sigil { width: 8px; flex: none; color: var(--t4); }
+.v2-inbox-diff__line.add { background: rgb(34 160 90 / 0.08); color: var(--t1); }
+.v2-inbox-diff__line.add .sigil { color: #1a7f4b; }
+.v2-inbox-diff__line.del { background: rgb(200 60 60 / 0.07); color: var(--t3); }
+.v2-inbox-diff__line.del .sigil { color: #b03a3a; }
+
+.v2-inbox-resolve {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--hover);
+}
+.v2-inbox-resolve b { display: block; color: var(--t1); font-size: 12px; font-weight: 550; }
+.v2-inbox-resolve p { margin: 3px 0 0; max-width: 46ch; color: var(--t3); font-size: 11.5px; line-height: 1.5; }
+.v2-inbox-resolve__actions { display: flex; gap: 6px; flex: none; }
+
+.v2-inbox-display__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  min-width: 176px;
+  padding: 4px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r);
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  transform-origin: top right;
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter) both;
+}
+.v2-inbox-display__menu.is-closing {
+  animation: v2-menu-out var(--motion-duration-180) var(--ease) forwards;
+  pointer-events: none;
+}
+.v2-inbox-display__label {
+  display: block;
+  padding: 4px 8px 2px;
+  color: var(--t4);
+  font-size: 11px;
+  font-weight: 500;
+}
+.v2-inbox-display__menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.v2-inbox-display__menu button:hover { background: var(--hover); color: var(--t1); }
+.v2-inbox-display__menu button.on { background: var(--selected); color: var(--t1); }
+.v2-inbox-display__sep { display: block; height: 1px; margin: 4px 6px; background: var(--line); }

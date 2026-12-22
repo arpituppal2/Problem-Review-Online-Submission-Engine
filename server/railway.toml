@@ -1,0 +1,26 @@
+[build]
+  builder = "nixpacks"
+  buildCommand = "npm install && npx prisma generate && npm run db:setup"
+
+[deploy]
+  # db:setup MUST run on boot, not only at build time. Railway builds this
+  # service with the Dockerfile when it is present (nixpacks' buildCommand is
+  # then ignored), and a startCommand here overrides the Dockerfile CMD —
+  # which is how four weeks of deploys silently skipped schema setup and
+  # shipped routes whose tables did not exist (SavedView 500'd in prod).
+  # Keeping the schema self-healing on every deploy is non-negotiable (four
+  # weeks of drift once shipped routes whose tables did not exist), but HOW
+  # matters: Railway does not run startCommand through a shell — a chained
+  # "db:setup && npm start" treated "&&" as literal argv, ran only the first
+  # command, and stopped the container when it exited (five failed deploys on
+  # 2026-09-23, each ending silently after "db-setup: complete."). The fix is
+  # to use the right primitives: preDeployCommand runs setup as its own step
+  # before serving, and startCommand is a single long-running process.
+  preDeployCommand = "node src/scripts/db-setup.js"
+  preDeployTimeoutSeconds = 300
+  startCommand = "node src/index.js"
+  # db:setup moved to preDeploy, so the server itself listens within seconds;
+  # the generous budget stays in case Prisma is slow.
+  healthcheckTimeout = 300
+  restartPolicyType = "on_failure"
+  restartPolicyMaxRetries = 3

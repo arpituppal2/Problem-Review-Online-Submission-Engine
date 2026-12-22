@@ -1,0 +1,58 @@
+/* The off state. Scout is off by default, so this is the first Scout screen
+   most people ever see: one heading, one sentence about what it is (an
+   assistant, not an agent), and the one link that changes the switch.
+
+   This file is imported by App.jsx rather than by Scout.css: the gate is what
+   renders when Scout is off, and the Scout page is a lazy chunk that has not
+   loaded at that point. Shipping this small file globally means the card is
+   styled without pulling the assistant's stylesheet in for everyone.
+
+   The gate is a page, not a bare block in the panel: it sits inside
+   `.v2-page` with the same top and side inset as the rest of the desk, so the
+   panel's rounded edge never cuts into the heading and long copy can scroll.
+   Without the wrapper the copy rendered flush against the panel's left edge
+   (0px inset), which read as clipped rather than as a page. */
+
+.v2-page--scout-off {
+  /* The gate has no header band, but it is still a page: use the shared frame
+     so its heading lines up with every other page heading. */
+  padding: 20px 16px 64px;
+}
+
+.v2-scout-off {
+  max-width: 560px;
+  margin: 0;
+  padding: 0;
+}
+
+.v2-scout-off h1 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.v2-scout-off p {
+  margin: 0 0 20px;
+  max-width: 60ch;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--t3);
+}
+
+/* The link borrows the shared secondary button so it follows the theme in both
+   appearances; only the text decoration and the shrink-wrap are ours. */
+.v2-scout-off__link {
+  align-self: flex-start;
+  width: fit-content;
+  text-decoration: none;
+}
+
+/* On phones the fixed sidebar control sits in the panel's top-left corner.
+   The gate has no header band to clear it, so the page's top inset itself is
+   the clearance: 56px, the same band every page header uses. */
+@media (max-width: 600px) {
+  .v2-page--scout-off {
+    padding: 56px 16px 80px;
+  }
+}

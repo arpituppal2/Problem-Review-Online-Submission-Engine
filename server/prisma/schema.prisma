@@ -1,0 +1,1547 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id                                String                         @id @default(uuid())
+  email                             String                         @unique
+  emailCiphertext                   String?                        @db.Text
+  emailHash                         String?                        @unique
+  supabaseUserId                    String?                        @unique // E1 auth bridge: auth.users uuid
+  password                          String
+  passwordVersion                   Int                            @default(1)
+  sessionVersion                    Int                            @default(0) // increment to revoke all app sessions
+  firstName                         String
+  firstNameCiphertext               String?                        @db.Text
+  lastName                          String
+  lastNameCiphertext                String?                        @db.Text
+  initials                          String
+  mathExp                           String
+  mathExpCiphertext                 String?                        @db.Text
+  photoUrl                          String?                        @db.Text // inline data URL avatar (see lib/profilePhoto.js)
+  isAdmin                           Boolean                        @default(false)
+  disabled                          Boolean                        @default(false)
+  accountDeletionStatus             String                         @default("active") // active | pending | purging | purged
+  accountDeletionRequestedAt        DateTime?
+  accountDeletionScheduledFor       DateTime?
+  accountDeletionRestoredAt         DateTime?
+  accountDeletionPurgedAt           DateTime?
+  pageAccess                        Json                           @default("{}")
+  preferences                       Json                           @default("{}")
+  activeOrganizationId              String?
+  solverElo                         Int                            @default(1500)
+  authorElo                         Int                            @default(1500)
+  eloHistory                        Json                           @default("[]")
+  lastActiveAt                      DateTime? // V: last authenticated activity (throttled touch in auth middleware)
+  emailVerifiedAt                   DateTime? // V: set once the account email is OTP-verified (null = unverified)
+  emailVerificationCodeHash         String? // sha256 of the 6-digit code; cleared on verify (never selected/exposed)
+  emailVerificationCodeExpiresAt    DateTime?
+  createdAt                         DateTime                       @default(now())
+  updatedAt                         DateTime                       @updatedAt
+  problems                          Problem[]
+  problemsLastEdited                Problem[]                      @relation("ProblemLastEditedBy")
+  feedbacks                         Feedback[]
+  examsAuthored                     Exam[]                         @relation("ExamAuthor")
+  examLeads                         Exam[]                         @relation("ExamLead")
+  testComments                      ExamComment[]
+  problemComments                   ProblemComment[]
+  discussionPosts                   DiscussionPost[]
+  discussionComments                DiscussionComment[]
+  discussionVotes                   DiscussionVote[]
+  discussionReactions               DiscussionReaction[]
+  discussionConversations           DiscussionConversation[]
+  discussionConversationMemberships DiscussionConversationMember[]
+  discussionMessages                DiscussionMessage[]
+  discussionBoardRequests           DiscussionBoardRequest[]
+  notifications                     Notification[]
+  testsolveSessions                 TestsolveSession[]
+  testsolveInvites                  TestsolveInvite[]
+  reviewAttempts                    ReviewAttempt[]
+  scoutConversations                ScoutConversation[]
+  scoutThreads                      ScoutThread[]
+  scoutMemories                     ScoutMemory[]
+  scoutTurns                        ScoutTurn[]
+  scoutReports                      ScoutReport[]
+  scoutProblemFindings              ScoutProblemFinding[]
+  scoutProblemChecks                 ScoutProblemCheck[]
+  problemRevisions                  ProblemRevision[]
+  examPinExceptions                 ExamPinException[]
+  examRevisions                     ExamRevision[]
+  organizationMemberships           OrganizationMembership[]
+  subteamMemberships                SubteamMember[]
+  supportTickets                    SupportTicket[]
+  savedViews                        SavedView[]
+  compiledPdfs                      CompiledPdf[]
+  supportMessages                   SupportTicketMessage[]
+  passwordResetTargets              PasswordReset[]                @relation("PasswordResetTarget")
+  passwordResetGenerated            PasswordReset[]                @relation("PasswordResetGenerator")
+  securityAuditActorLogs            SecurityAuditLog[]             @relation("SecurityAuditActor")
+  securityAuditTargetLogs           SecurityAuditLog[]             @relation("SecurityAuditTarget")
+  activeOrganization                Organization?                  @relation("ActiveOrganization", fields: [activeOrganizationId], references: [id], onDelete: SetNull)
+  funnelEvents                      FunnelEvent[]
+  passkeyCredentials                PasskeyCredential[]
+  draftSharesSent                   DraftShare[]                   @relation("DraftSharesSent")
+  draftSharesReceived               DraftShare[]                   @relation("DraftSharesReceived")
+  eloAppealsRequested               EloAppeal[]                    @relation("EloAppealRequestedBy")
+  eloAppealsDecided                 EloAppeal[]                    @relation("EloAppealDecidedBy")
+
+  @@index([activeOrganizationId])
+  @@index([accountDeletionStatus, accountDeletionScheduledFor])
+}
+
+// Passkey (WebAuthn) credentials for express device login. One row per
+// enrolled authenticator: credential ID (unique), public key (base64url COSE
+// key — nothing biometric ever reaches the server), an auto-derived device
+// label, and a last-used timestamp. Cap of 5 per user (oldest evicted on
+// enroll past cap); see server/src/lib/passkey.js.
+model PasskeyCredential {
+  id           String   @id @default(uuid())
+  userId       String
+  credentialId String   @unique
+  publicKey    String   @db.Text
+  deviceLabel  String
+  createdAt    DateTime @default(now())
+  lastUsedAt   DateTime @default(now())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Problem {
+  id                     String               @id @default(uuid())
+  displayId              String?
+  displayIdAliases       String[]             @default([])
+  organizationId         String?
+  authorId               String
+  latex                  String               @db.Text
+  latexCiphertext        String?              @db.Text
+  solution               String               @default("") @db.Text
+  solutionCiphertext     String?              @db.Text
+  answer                 String               @default("")
+  answerCiphertext       String?              @db.Text
+  notes                  String               @default("") @db.Text
+  notesCiphertext        String?              @db.Text
+  sourceNotes            String               @default("") @db.Text
+  sourceNotesCiphertext  String?              @db.Text
+  topics                 String[]
+  // Internal formulas/theorems for Scout (e.g. Vieta's Formulas). Never
+  // serialized to the public problem API; see lib/mathTechniqueTags.js.
+  hiddenTags             String[]             @default([])
+  difficulty             String
+  stage                  String               @default("Idea")
+  // Normalized statement fingerprint used to refuse exact duplicates.
+  canonicalHash          String?
+  archiveStatus          String               @default("Active")
+  archiveReason          String?              @db.Text
+  archiveTags            String[]             @default([])
+  archivedAt             DateTime?
+  archivedById           String?
+  restoredAt             DateTime?
+  restoredById           String?
+  examType               String               @default("Numerical Answer")
+  subtasks               Json?                @default("[]")
+  solveCount             Int                  @default(0)
+  unresolved             Int                  @default(0)
+  endorsements           Int                  @default(0)
+  // Revision-bound approval. Null pointers on an Endorsed problem mean the
+  // endorsement predates revision tracking (see docs/v2/APPROVAL-CONTRACT.md).
+  approvedRevisionId     String?
+  approvedRevision       ProblemRevision?     @relation("ProblemApprovedRevision", fields: [approvedRevisionId], references: [id], onDelete: SetNull)
+  approvedFeedbackId     String?
+  approvedFeedback       Feedback?            @relation("ProblemApprovedFeedback", fields: [approvedFeedbackId], references: [id], onDelete: SetNull)
+  examPinExceptions      ExamPinException[]
+  eloRating              Int                  @default(1500)
+  eloConfidence          Float                @default(0.0)
+  eloAttempts            Int                  @default(0)
+  suggestedTags          String[]             @default([])
+  ratingAverages         Json?                @default("{}")
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @updatedAt
+  lastEditedById         String?
+  lastEditedAt           DateTime?
+  lastEditedBy           User?                @relation("ProblemLastEditedBy", fields: [lastEditedById], references: [id], onDelete: SetNull)
+  // Background Scout audit state. `scoutContentHash` is the decrypted content
+  // fingerprint that was reviewed, so a result from an older edit is rejected.
+  scoutChecked           Boolean              @default(false)
+  scoutCheckedAt         DateTime?
+  scoutContentHash       String?
+  author                 User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  organization           Organization?        @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  feedbacks              Feedback[]
+  reviewAttempts         ReviewAttempt[]
+  notifications          Notification[]
+  comments               ProblemComment[]
+  officialPlacements     OfficialPlacement[]
+  discussionMentions     DiscussionMention[]
+  revisions              ProblemRevision[]
+  examProblemAssignments ExamProblem[]
+  exams                  Exam[]               @relation("ProblemToExam")
+  embeddings             ProblemEmbedding?
+  searchTokens           ProblemSearchToken[]
+  eloAppeals             EloAppeal[]
+  scoutFindings          ScoutProblemFinding[]
+  scoutChecks            ScoutProblemCheck[]
+
+  @@unique([organizationId, displayId])
+  @@index([authorId])
+  @@index([stage])
+  @@index([displayId])
+  @@index([organizationId])
+  @@index([organizationId, canonicalHash])
+  @@index([solveCount])
+  @@index([endorsements])
+  @@index([authorId, scoutChecked, archiveStatus])
+  @@index([organizationId, scoutChecked, archiveStatus])
+}
+
+model Feedback {
+  id                        String           @id @default(uuid())
+  problemId                 String
+  userId                    String
+  // The exact revision this reviewer saw. Null only for legacy rows.
+  revisionId                String?
+  revision                  ProblemRevision? @relation("FeedbackRevision", fields: [revisionId], references: [id], onDelete: SetNull)
+  approvedFor               Problem[]        @relation("ProblemApprovedFeedback")
+  answer                    String
+  answerCiphertext          String?          @db.Text
+  work                      String           @default("") @db.Text
+  workCiphertext            String?          @db.Text
+  feedback                  String           @db.Text
+  feedbackCiphertext        String?          @db.Text
+  authorReply               String?          @db.Text
+  authorReplyCiphertext     String?          @db.Text
+  issueTags                 String[]         @default([])
+  severity                  String           @default("minor")
+  resolutionStatus          String           @default("open")
+  resolved                  Boolean          @default(false)
+  needsReview               Boolean          @default(false)
+  isEndorsement             Boolean          @default(false)
+  timeSpent                 Int?
+  attemptsCount             Int              @default(1)
+  hintsUsed                 Int              @default(0)
+  ratings                   Json?            @default("{}")
+  // Structured verdict: { correctness, clarity, difficulty_fit, originality }
+  // each 'pass' | 'concern' | 'fail'. Null on legacy reviews.
+  rubric                    Json?
+  // The comment this review replaced, so an author can read the wording that
+  // was actually acted on before an amendment.
+  previousComment           String?          @db.Text
+  previousCommentCiphertext String?          @db.Text
+  createdAt                 DateTime         @default(now())
+  editedAt                  DateTime?
+  problem                   Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user                      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([problemId])
+  @@index([userId])
+  @@index([needsReview])
+}
+
+// A contest of a problem's Elo. The model proposal is stored first; the
+// rating only moves when the appealer approves it. Kept append-only: a
+// superseded or rejected appeal is evidence of what was asked and answered.
+model EloAppeal {
+  id            String    @id @default(uuid())
+  problemId     String
+  requestedById String
+  direction     String    // higher | lower | unsure
+  reason        String    @db.Text
+  status        String    @default("pending") // pending | approved | rejected | superseded
+  baseElo       Int
+  proposedElo   Int?
+  confidence    Float?
+  explanation   String?   @db.Text
+  generatedBy   String? // ai | deterministic
+  decidedById   String?
+  decidedAt     DateTime?
+  appliedElo    Int?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  problem     Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  requestedBy User    @relation("EloAppealRequestedBy", fields: [requestedById], references: [id], onDelete: Cascade)
+  decidedBy   User?   @relation("EloAppealDecidedBy", fields: [decidedById], references: [id], onDelete: SetNull)
+
+  @@index([problemId, status])
+  @@index([requestedById, createdAt])
+}
+
+model Notification {
+  id             String        @id @default(uuid())
+  userId         String
+  organizationId String?
+  problemId      String?
+  type           String
+  title          String?
+  message        String
+  actionPath     String?
+  isRead         Boolean       @default(false)
+  archivedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  problem        Problem?      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, organizationId, archivedAt, createdAt])
+  @@index([archivedAt])
+  @@index([problemId])
+}
+
+// A saved filter over the workspace's own content.
+//
+// `filters` holds the same shape the consuming surface already reads from its
+// URL, so applying a view is a navigation rather than a second filter
+// implementation that can drift from the first one. `surface` names which
+// surface consumes it ('problems' today; the column exists so a saved exam
+// filter does not need a migration).
+//
+// Personal by default. `isShared` widens it to the whole organization — that is
+// an application-layer rule, not a policy one: the RLS policy scopes the row to
+// its organization, which is the boundary the database is responsible for,
+// while "who in the org may see it" is a product decision that changes without
+// a migration.
+model SavedView {
+  id             String       @id @default(uuid())
+  organizationId String
+  createdById    String
+  name           String
+  surface        String       @default("problems")
+  filters        Json         @default("{}")
+  isShared       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy      User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([createdById])
+}
+
+// A named reader grant on one of the owner's personal drafts. The draft itself
+// remains inside the owner's `preferences.scratchpad` JSON so existing work
+// needs no data migration; this table is the queryable ACL that a recipient's
+// Drafts page can read without scanning every member's preferences.
+//
+// canEdit grants a recipient the shared-draft editor, which updates only this
+// one scratchpad file through the shared-draft route. Writes stay last-write-wins.
+model DraftShare {
+  id             String       @id @default(uuid())
+  organizationId String
+  ownerId        String
+  draftId        String
+  recipientId    String
+  canEdit        Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  owner          User         @relation("DraftSharesSent", fields: [ownerId], references: [id], onDelete: Cascade)
+  recipient      User         @relation("DraftSharesReceived", fields: [recipientId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([ownerId, draftId, recipientId])
+  @@index([recipientId, organizationId, updatedAt])
+  @@index([ownerId, draftId])
+}
+
+// A compiled exam PDF, persisted so a minted link survives a deploy and
+// works from any replica. The in-memory registry this replaces lost every
+// PDF on restart and 404'd from a second instance — and the compile takes
+// real user time, so that loss was user-visible, not cosmetic.
+//
+// Rows expire (TTL) and are swept; content is served only through the
+// authenticated /api/pdf route, never PostgREST (the RLS policy on the
+// table denies reads outside the owner's org, and the route narrows it to
+// the compiling user in practice).
+model CompiledPdf {
+  id             String        @id
+  ownerId        String
+  organizationId String?
+  data           Bytes
+  sizeBytes      Int
+  createdAt      DateTime      @default(now())
+  expiresAt      DateTime
+  owner          User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([expiresAt])
+  @@index([ownerId])
+}
+
+model Organization {
+  id                            String                   @id @default(uuid())
+  slug                          String                   @unique
+  name                          String
+  shortName                     String
+  logoUrl                       String?
+  allowedEmailDomains           String[]                 @default([])
+  allowedEmailDomainHashes      String[]                 @default([])
+  allowedEmailDomainsCiphertext String?                  @db.Text
+  customEmailHashes             String[]                 @default([])
+  customEmailsCiphertext        String?                  @db.Text
+  inviteCode                    String?
+  tournamentCodeHash            String?                  @unique
+  topics                        String[]                 @default(["Algebra", "Combinatorics", "Number Theory", "Geometry"])
+  roundTypes                    Json                     @default("[]")
+  answerTypes                   Json                     @default("[]")
+  tagGroups                     Json                     @default("{}")
+  problemIdPolicy               String                   @default("initials_sequence")
+  problemIdPrefix               String                   @default("P")
+  theme                         Json                     @default("{}")
+  lightTheme                    Json                     @default("{}")
+  darkTheme                     Json                     @default("{}")
+  // Tournament-day campus: when true, the Team Dashboard opens in
+  // Tournament Ops mode (home base) for members who joined the tournament.
+  tournamentOpsMode             Boolean                  @default(false)
+  settings                      Json                     @default("{}")
+  defaultPageAccess             Json                     @default("{}")
+  minimumAcceptedProblems       Int                      @default(0)
+  deletionStatus                String                   @default("active")
+  deletionRequestedAt           DateTime?
+  deletionRequestedById         String?
+  deletionApprovedAt            DateTime?
+  deletionApprovedById          String?
+  deletionReversibleUntil       DateTime?
+  createdAt                     DateTime                 @default(now())
+  updatedAt                     DateTime                 @updatedAt
+  themeSettings                 ThemeSettings?
+  memberships                   OrganizationMembership[]
+  subteams                      Subteam[]
+  activeUsers                   User[]                   @relation("ActiveOrganization")
+  problems                      Problem[]
+  notifications                 Notification[]
+  testsolveInvites              TestsolveInvite[]
+  reviewAttempts                ReviewAttempt[]
+  workspaceInvites              WorkspaceInvite[]
+  scoutConversations            ScoutConversation[]
+  scoutThreads                  ScoutThread[]
+  scoutMemories                 ScoutMemory[]
+  scoutTurns                    ScoutTurn[]
+    scoutReports                      ScoutReport[]
+  scoutProblemFindings              ScoutProblemFinding[]
+  scoutProblemChecks                 ScoutProblemCheck[]
+  exams                         Exam[]
+  officialPlacements            OfficialPlacement[]
+  supportTickets                SupportTicket[]
+  discussionBoards              DiscussionBoard[]
+  discussionPosts               DiscussionPost[]
+  discussionConversations       DiscussionConversation[]
+  discussionBoardRequests       DiscussionBoardRequest[]
+  passwordResets                PasswordReset[]
+  savedViews                    SavedView[]
+  securityAuditLogs             SecurityAuditLog[]
+  compiledPdfs                  CompiledPdf[]
+  problemEmbeddings             ProblemEmbedding[]
+  funnelEvents                  FunnelEvent[]
+  tournaments                   Tournament[]
+  draftShares                   DraftShare[]
+}
+
+model ThemeSettings {
+  id             String       @id @default(uuid())
+  organizationId String       @unique
+  primaryColor   String       @default("#2774AE")
+  accentColor    String       @default("#2774AE")
+  sidebarColor   String       @default("#2774AE")
+  ctaColor       String       @default("#FFD100")
+  ctaTextColor   String       @default("#003B5C")
+  badgePalette   Json         @default("{}")
+  lightTheme     Json         @default("{}")
+  darkTheme      Json         @default("{}")
+  logoUrl        String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+model OrganizationMembership {
+  id                   String       @id @default(uuid())
+  userId               String
+  organizationId       String
+  role                 String       @default("member")
+  status               String       @default("pending")
+  pageAccess           Json         @default("{}")
+  manualOverride       Boolean      @default(false)
+  acceptedProblemCount Int          @default(0)
+  // Tournament-day campus: per-person "Join the Tournament" override (staff
+  // ops mode). null = follow the org default (Organization.tournamentOpsMode).
+  tournamentJoined     Boolean?
+  badge                String? // W: commemorative tag (e.g. "Hall of Fame", "Top Solver")
+  badgeColor           String? // W: username/badge color override
+  onboardingComplete   Boolean      @default(false) @map("onboarding_complete")
+  approvedAt           DateTime?
+  approvedById         String?
+  createdAt            DateTime     @default(now())
+  updatedAt            DateTime     @updatedAt
+  user                 User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization         Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId])
+}
+
+// New-workspace team invitation. Only the SHA-256 token hash is stored; the
+// raw token is returned once to the inviting manager and never emailed during
+// onboarding. An invite is single-use and expires after seven days.
+model WorkspaceInvite {
+  id             String       @id @default(uuid())
+  organizationId String
+  email          String
+  emailHash      String
+  role           String       @default("contributor")
+  tokenHash      String       @unique
+  invitedById    String
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  acceptedById   String?
+  revokedAt      DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, emailHash])
+  @@index([organizationId, expiresAt])
+}
+
+// T3 — role-scoped subteams. A subteam is a named group inside an org;
+// membership carries a role that resolves through the org's role-policy
+// system (getRoleDefinition / ROLE_ACTIONS in organization.js) — no
+// parallel permission model. Content scoping (e.g. problems assigned to a
+// subteam) builds on this membership layer.
+model Subteam {
+  id             String          @id @default(uuid())
+  organizationId String
+  name           String
+  description    String          @default("")
+  color          String? // badge/identifier color for the UI
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  members        SubteamMember[]
+
+  @@unique([organizationId, name])
+  @@index([organizationId])
+}
+
+model SubteamMember {
+  id        String   @id @default(uuid())
+  subteamId String
+  userId    String
+  role      String   @default("contributor") // resolves via org role policy
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  subteam   Subteam  @relation(fields: [subteamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([subteamId, userId])
+  @@index([subteamId])
+  @@index([userId])
+}
+
+model Exam {
+  id                          String              @id @default(uuid())
+  organizationId              String?
+  competition                 String
+  competitionCiphertext       String?             @db.Text
+  name                        String
+  nameCiphertext              String?             @db.Text
+  description                 String?
+  descriptionCiphertext       String?             @db.Text
+  roundType                   String? // "Individual" | "Team"
+  roundName                   String? // free-text or from TournamentRound
+  numSets                     Int                 @default(1)
+  questionsPerSet             Int                 @default(10)
+  estimationSets              Int                 @default(0)
+  examTopics                  String[]
+  shortlistedProblemIds       String[]            @default([])
+  authorId                    String?
+  // Lightweight project-management fields. Priority, target date and the
+  // working lead belong to the exam's collaboration surface; readiness is
+  // derived from the actual slots so there is nothing extra to keep in sync.
+  priority                    String              @default("None")
+  targetDate                  DateTime?
+  // A paper is usually worked by two to five leads. leadIds is the full team;
+  // leadId remains the first lead for older clients and the lead relation.
+  leadIds                     String[]            @default([])
+  leadId                      String?
+  slots                       Json?
+  // ── Testsolving fields ──────────────────────────────────────────────
+  isLocked                    Boolean             @default(false)
+  lockedAt                    DateTime?
+  timeLimit                   Int?
+  testsolveStatus             String              @default("none") // "none" | "active" | "paused"
+  testsolvePassword           String?
+  testsolvePasswordCiphertext String?             @db.Text
+  testsolveVersion            Int                 @default(1)
+  sections                    Json                @default("[]")
+  lifecycle                   String              @default("Draft")
+  publishedAt                 DateTime?
+  // Configurable pre-exam instructions (calculator policy, integrity
+  // statement, answer-format rules).
+  preamble                    String              @default("") @db.Text
+  // C: packet / Power Round support — document kind plus packet options
+  // (theme, page layout, cover, logo) and per-slot hint/unlock ordering.
+  documentKind                String              @default("exam") // "exam" | "power_round" | "packet" | "pset"
+  packetConfig                Json?
+  // WS7.9: custom front-page image attached to the compiled printout.
+  // { key, name, size, kind } — bytes live in storage/disk, never in the row.
+  frontPage                   Json?
+  // Per-exam sharing. Null on legacy rows means "workspace-visible"; new
+  // documents are created private. Collaborators carry view/comment/edit/
+  // manage roles and are checked for every read and write.
+  access                      Json?
+  // Uploaded figures and diagrams. Bytes live in the private proofs bucket;
+  // this is the { id, key, name, size, kind } index used by the editor.
+  assets                      Json?
+  // External assessment link configuration. The token and access-code hashes
+  // stay server-side; serializeExam strips them for all normal reads.
+  externalTestsolve           Json?
+  // External attempts and responses. Kept on the exam because a testsolve
+  // link is deliberately disposable and has no organisation-wide identity.
+  externalAttempts            Json?
+  // Collaborative editing: monotonic revision bumped on every mutation;
+  // updatedBy records the last writer (display only). Phase 1 of the
+  // collaborative-editing design spec.
+  revision                    Int                 @default(0)
+  updatedBy                   String?
+  // ───────────────────────────────────────────────────────────────────
+  createdAt                   DateTime            @default(now())
+  organization                Organization?       @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  author                      User?               @relation("ExamAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  lead                        User?               @relation("ExamLead", fields: [leadId], references: [id], onDelete: SetNull)
+  examProblemAssignments      ExamProblem[]
+  examPinExceptions           ExamPinException[]
+  comments                    ExamComment[]
+  revisions                   ExamRevision[]
+  testsolveSessions           TestsolveSession[]
+  problems                    Problem[]           @relation("ProblemToExam")
+  testsolveInvites            TestsolveInvite[]
+  officialPlacements          OfficialPlacement[]
+  discussionMentions          DiscussionMention[]
+
+  @@index([organizationId])
+  @@index([authorId])
+  @@index([leadId])
+  @@map("tests")
+}
+
+// Compatibility record for the organizer event directory. V2 creates work
+// through Exams, so this is intentionally small: it keeps the historical
+// /api/admin/tournaments contract (and its org isolation) instead of reviving
+// the removed tournament UI or its live-round tables.
+model Tournament {
+  id                    String            @id @default(uuid())
+  organizationId        String?
+  name                  String
+  nameCiphertext        String?           @db.Text
+  description           String?
+  descriptionCiphertext String?           @db.Text
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  organization          Organization?     @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  rounds                TournamentRound[]
+
+  @@index([organizationId])
+}
+
+model TournamentRound {
+  id             String     @id @default(uuid())
+  tournamentId   String
+  name           String
+  nameCiphertext String?    @db.Text
+  roundType      String     @default("Individual")
+  createdAt      DateTime   @default(now())
+  tournament     Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+
+  @@index([tournamentId])
+}
+
+model DiscussionBoard {
+  id             String           @id @default(uuid())
+  organizationId String
+  slug           String
+  name           String
+  kind           String           @default("text")
+  description    String           @default("") @db.Text
+  isDefault      Boolean          @default(false)
+  archivedAt     DateTime?
+  createdById    String?
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  posts          DiscussionPost[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId])
+  @@index([slug])
+}
+
+model DiscussionBoardRequest {
+  id             String       @id @default(uuid())
+  organizationId String
+  requesterId    String
+  slug           String
+  name           String
+  kind           String       @default("text")
+  description    String       @default("") @db.Text
+  status         String       @default("pending")
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  requester      User         @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([requesterId])
+  @@index([status])
+}
+
+model DiscussionPost {
+  id              String               @id @default(uuid())
+  organizationId  String
+  boardId         String?
+  authorId        String
+  title           String
+  titleCiphertext String?              @db.Text
+  body            String               @db.Text
+  bodyCiphertext  String?              @db.Text
+  tags            String[]             @default([])
+  mentionTokens   String[]             @default([])
+  // Team chat: a compact Discussions extension. isTeamChat marks a post as a
+  // dashboard-chat thread; tournamentCode is an optional label (not a privacy
+  // boundary — visibility stays workspace-wide).
+  isTeamChat      Boolean              @default(false)
+  tournamentCode  String?
+  // Live chat scope: NULL is the workspace-wide room, otherwise the exact
+  // route whose page-level conversation the message belongs to.
+  channelPath     String?
+  isDeleted       Boolean              @default(false)
+  deletedById     String?
+  deletedAt       DateTime?
+  isArchived      Boolean              @default(false)
+  archivedById    String?
+  archivedAt      DateTime?
+  isPinned        Boolean              @default(false)
+  pinnedById      String?
+  pinnedAt        DateTime?
+  lastActivityAt  DateTime             @default(now())
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+  attachment      Json?
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  board           DiscussionBoard?     @relation(fields: [boardId], references: [id], onDelete: SetNull)
+  author          User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  comments        DiscussionComment[]
+  votes           DiscussionVote[]
+  reactions       DiscussionReaction[]
+  mentions        DiscussionMention[]
+
+  @@index([organizationId])
+  @@index([boardId])
+  @@index([authorId])
+  @@index([isArchived])
+  @@index([isPinned])
+  @@index([lastActivityAt])
+  @@index([createdAt])
+  @@index([channelPath])
+}
+
+model DiscussionComment {
+  id             String               @id @default(uuid())
+  postId         String
+  authorId       String
+  parentId       String?
+  body           String               @db.Text
+  bodyCiphertext String?              @db.Text
+  attachment     Json?
+  isDeleted      Boolean              @default(false)
+  deletedById    String?
+  deletedAt      DateTime?
+  isPinned       Boolean              @default(false)
+  pinnedById     String?
+  pinnedAt       DateTime?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  post           DiscussionPost       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author         User                 @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent         DiscussionComment?   @relation("DiscussionCommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies        DiscussionComment[]  @relation("DiscussionCommentReplies")
+  votes          DiscussionVote[]
+  reactions      DiscussionReaction[]
+
+  @@index([postId])
+  @@index([authorId])
+  @@index([parentId])
+  @@index([isPinned])
+  @@index([createdAt])
+}
+
+model DiscussionVote {
+  id        String             @id @default(uuid())
+  postId    String?
+  commentId String?
+  userId    String
+  value     Int
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  post      DiscussionPost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment   DiscussionComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId])
+  @@unique([commentId, userId])
+  @@index([postId])
+  @@index([commentId])
+  @@index([userId])
+}
+
+model DiscussionReaction {
+  id        String             @id @default(uuid())
+  postId    String?
+  commentId String?
+  userId    String
+  reaction  String
+  createdAt DateTime           @default(now())
+  post      DiscussionPost?    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  comment   DiscussionComment? @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, userId, reaction])
+  @@unique([commentId, userId, reaction])
+  @@index([postId])
+  @@index([commentId])
+  @@index([userId])
+}
+
+model DiscussionMention {
+  id        String         @id @default(uuid())
+  postId    String
+  problemId String?
+  examId    String?
+  token     String
+  label     String
+  kind      String
+  createdAt DateTime       @default(now())
+  post      DiscussionPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  problem   Problem?       @relation(fields: [problemId], references: [id], onDelete: SetNull)
+  exam      Exam?          @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@index([postId])
+  @@index([problemId])
+  @@index([examId])
+  @@index([token])
+}
+
+model DiscussionConversation {
+  id              String                         @id @default(uuid())
+  organizationId  String
+  title           String?
+  titleCiphertext String?                        @db.Text
+  kind            String                         @default("text")
+  isGroup         Boolean                        @default(false)
+  createdById     String
+  lastMessageAt   DateTime?
+  createdAt       DateTime                       @default(now())
+  updatedAt       DateTime                       @updatedAt
+  organization    Organization                   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy       User                           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  members         DiscussionConversationMember[]
+  messages        DiscussionMessage[]
+
+  @@index([organizationId])
+  @@index([createdById])
+  @@index([lastMessageAt])
+}
+
+model DiscussionConversationMember {
+  id             String                 @id @default(uuid())
+  conversationId String
+  userId         String
+  lastReadAt     DateTime?
+  createdAt      DateTime               @default(now())
+  conversation   DiscussionConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([conversationId])
+  @@index([userId])
+}
+
+model DiscussionMessage {
+  id             String                 @id @default(uuid())
+  conversationId String
+  senderId       String
+  body           String                 @db.Text
+  bodyCiphertext String?                @db.Text
+  attachment     Json?
+  isDeleted      Boolean                @default(false)
+  deletedAt      DateTime?
+  isPinned       Boolean                @default(false)
+  pinnedById     String?
+  pinnedAt       DateTime?
+  createdAt      DateTime               @default(now())
+  conversation   DiscussionConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User                   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([isPinned])
+  @@index([createdAt])
+}
+
+model ExamComment {
+  id             String   @id @default(uuid())
+  examId         String
+  userId         String
+  body           String   @db.Text
+  bodyCiphertext String?  @db.Text
+  createdAt      DateTime @default(now())
+  exam           Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+  @@index([userId])
+  @@map("TestComment")
+}
+
+model ProblemComment {
+  id             String           @id @default(uuid())
+  problemId      String
+  userId         String
+  parentId       String?
+  body           String           @db.Text
+  bodyCiphertext String?          @db.Text
+  likes          String[]         @default([])
+  createdAt      DateTime         @default(now())
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  deletedById    String?
+  problem        Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent         ProblemComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies        ProblemComment[] @relation("CommentReplies")
+
+  @@index([problemId])
+  @@index([userId])
+  @@index([parentId])
+}
+
+// D6: platform-level settings (singleton rows keyed by name).
+// Used for the rotatable owner tournament code override.
+model PlatformSetting {
+  key       String   @id
+  value     String   @db.Text
+  updatedAt DateTime @updatedAt
+}
+
+model SupportTicket {
+  id                String                 @id @default(uuid())
+  organizationId    String?
+  userId            String?
+  subject           String                 @default("") @db.Text
+  subjectCiphertext String?                @db.Text
+  body              String                 @default("") @db.Text
+  bodyCiphertext    String?                @db.Text
+  category          String                 @default("feedback")
+  status            String                 @default("open")
+  currentPath       String?
+  createdAt         DateTime               @default(now())
+  updatedAt         DateTime               @updatedAt
+  organization      Organization?          @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  user              User?                  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  messages          SupportTicketMessage[]
+
+  @@index([organizationId])
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SupportTicketMessage {
+  id             String        @id @default(uuid())
+  ticketId       String
+  authorId       String?
+  authorRole     String        @default("user")
+  body           String        @db.Text
+  bodyCiphertext String?       @db.Text
+  createdAt      DateTime      @default(now())
+  ticket         SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  author         User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([ticketId])
+  @@index([authorId])
+}
+
+model PasswordReset {
+  id                      String       @id @default(uuid())
+  tokenHash               String       @unique @map("token")
+  resetSessionHash        String?      @unique
+  targetUserId            String       @map("target_user_id")
+  organizationId          String       @map("organization_id")
+  generatedById           String?      @map("generated_by_id")
+  flowType                String       @default("password_reset") @map("flow_type")
+  expiresAt               DateTime     @map("expires_at")
+  isUsed                  Boolean      @default(false) @map("is_used")
+  usedAt                  DateTime?    @map("used_at")
+  completedAt             DateTime?    @map("completed_at")
+  requesterIp             String?      @map("requester_ip")
+  consumerIp              String?      @map("consumer_ip")
+  requesterSessionId      String?      @map("requester_session_id")
+  consumerSessionId       String?      @map("consumer_session_id")
+  failedAttempts          Int          @default(0) @map("failed_attempts")
+  recoveryOtpHash         String?      @map("recovery_otp_hash")
+  recoveryOtpExpiresAt    DateTime?    @map("recovery_otp_expires_at")
+  recoveryOtpAttempts     Int          @default(0) @map("recovery_otp_attempts")
+  recoveryVerifiedAt      DateTime?    @map("recovery_verified_at")
+  createdAt               DateTime     @default(now()) @map("created_at")
+  targetUser         User         @relation("PasswordResetTarget", fields: [targetUserId], references: [id], onDelete: Cascade)
+  generatedBy        User?        @relation("PasswordResetGenerator", fields: [generatedById], references: [id], onDelete: SetNull)
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([targetUserId])
+  @@index([organizationId])
+  @@index([generatedById])
+  @@index([expiresAt])
+  @@map("password_resets")
+}
+
+model SecurityAuditLog {
+  id             String        @id @default(uuid())
+  organizationId String?
+  actorUserId    String?
+  targetUserId   String?
+  severity       String        @default("info")
+  eventType      String
+  message        String        @db.Text
+  metadata       Json          @default("{}")
+  ipAddress      String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  actorUser      User?         @relation("SecurityAuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  targetUser     User?         @relation("SecurityAuditTarget", fields: [targetUserId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([actorUserId])
+  @@index([targetUserId])
+  @@index([severity])
+  @@index([eventType])
+  @@index([createdAt])
+}
+
+// ════════════════════════════════════════════════════════════
+// TESTSOLVING MODELS
+// ════════════════════════════════════════════════════════════
+
+model TestsolveSession {
+  id               String                     @id @default(uuid())
+  examId           String
+  userId           String
+  solverName       String                     @default("")
+  examVersion      Int                        @default(1)
+  submittedAt      DateTime?
+  createdAt        DateTime                   @default(now())
+  problemResponses TestsolveProblemResponse[]
+  overall          TestsolveOverall?
+  exam             Exam                       @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user             User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+  @@index([userId])
+}
+
+// An internal testsolve invitation. The invite ID is only a protected lookup
+// handle; the exam password remains encrypted and is revealed only to the
+// invited authenticated member through the invite endpoint.
+model TestsolveInvite {
+  id             String       @id @default(uuid())
+  organizationId String
+  examId         String
+  userId         String
+  createdAt      DateTime     @default(now())
+  acceptedAt     DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  exam           Exam         @relation(fields: [examId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([examId, userId])
+  @@index([userId])
+}
+
+model TestsolveProblemResponse {
+  id                 String           @id @default(uuid())
+  sessionId          String
+  problemId          String
+  slotIndex          Int
+  answer             String           @default("") @db.Text
+  answerCiphertext   String?          @db.Text
+  workArea           String           @default("") @db.Text
+  workAreaCiphertext String?          @db.Text
+  comment            String           @default("") @db.Text
+  commentCiphertext  String?          @db.Text
+  issueTags          String[]         @default([])
+  flagged            Boolean          @default(false)
+  timeMinutes        Int?
+  session            TestsolveSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model TestsolveOverall {
+  id                        String           @id @default(uuid())
+  sessionId                 String           @unique
+  generalComments           String           @default("") @db.Text
+  generalCommentsCiphertext String?          @db.Text
+  difficultyNotes           String           @default("") @db.Text
+  difficultyNotesCiphertext String?          @db.Text
+  techniqueNotes            String           @default("") @db.Text
+  techniqueNotesCiphertext  String?          @db.Text
+  reworkNotes               String           @default("") @db.Text
+  reworkNotesCiphertext     String?          @db.Text
+  finalRating               String           @default("needs_work")
+  session                   TestsolveSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+}
+
+// A reviewer's own attempt, recorded before the solution is revealed. One per
+// reviewer per problem; a second submission is rejected rather than overwriting
+// the graded attempt. `score` is 0..1; `summary` explains the grade.
+model ReviewAttempt {
+  id                     String       @id @default(uuid())
+  problemId              String
+  userId                 String
+  organizationId         String
+  work                   String       @default("") @db.Text
+  workCiphertext         String?      @db.Text
+  answer                 String       @default("")
+  answerCiphertext       String?      @db.Text
+  summary                String       @default("") @db.Text
+  summaryCiphertext      String?      @db.Text
+  appealReason           String?      @db.Text
+  appealReasonCiphertext String?      @db.Text
+  images                 Json         @default("[]")
+  score                  Float?
+  status                 String       @default("graded") // graded | failed
+  gradedAt               DateTime?
+  appealedAt             DateTime?
+  createdAt              DateTime     @default(now())
+  updatedAt              DateTime     @updatedAt
+  problem                Problem      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  user                   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization           Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([problemId, userId])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+model ProblemRevision {
+  id                String             @id @default(cuid())
+  problemId         String
+  problem           Problem            @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User               @relation(fields: [userId], references: [id])
+  changes           Json
+  // Encrypted content state at write time (docs/v2/REVISION-CONTRACT.md).
+  snapshot          Json?
+  contentHash       String?
+  version           Int
+  createdAt         DateTime           @default(now())
+  examPinnedIn      ExamProblem[]      @relation("ExamPinnedRevision")
+  approvedFor       Problem[]          @relation("ProblemApprovedRevision")
+  feedbacks         Feedback[]         @relation("FeedbackRevision")
+  examPinExceptions ExamPinException[]
+
+  @@index([problemId])
+  @@index([problemId, version])
+}
+
+model ExamRevision {
+  id        String   @id @default(cuid())
+  examId    String
+  exam      Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  changes   Json
+  // Full document state at the time of the revision. A delta alone cannot
+  // show what a source-only edit looked like, and old slot revisions rendered
+  // as an empty history pane. New revisions carry the complete snapshot.
+  snapshot  Json?
+  version   Int
+  createdAt DateTime @default(now())
+
+  @@index([examId])
+  @@index([examId, version])
+}
+
+// Recorded, reasoned exceptions to revision-bound pinning (Phases 1-3).
+model ExamPinException {
+  id             String           @id @default(uuid())
+  organizationId String
+  examId         String
+  problemId      String
+  revisionId     String?
+  actorId        String
+  reason         String           @db.Text
+  createdAt      DateTime         @default(now())
+  exam           Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
+  problem        Problem          @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  revision       ProblemRevision? @relation(fields: [revisionId], references: [id], onDelete: SetNull)
+  actor          User             @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([examId])
+  @@index([problemId])
+  @@index([organizationId])
+}
+
+model ExamProblem {
+  id               String           @id @default(cuid())
+  examId           String
+  exam             Exam             @relation(fields: [examId], references: [id], onDelete: Cascade)
+  problemId        String
+  problem          Problem          @relation(fields: [problemId], references: [id])
+  sectionIndex     Int
+  slotIndex        Int
+  pinnedRevisionId String?
+  pinnedRevision   ProblemRevision? @relation("ExamPinnedRevision", fields: [pinnedRevisionId], references: [id])
+  pinnedContent    Json?
+  pinnedVersion    Int?
+  // C v2: Power Round / packet structure — hint release ordering, per-slot hint
+  // text, part dependencies (slotIndex within the same section), and the delay
+  // after the round clock starts before this slot's hint unlocks.
+  hintOrder        Int?
+  hintText         String?          @db.Text
+  dependsOn        Int?
+  revealDelay      Int?
+  createdAt        DateTime         @default(now())
+
+  @@index([examId])
+  @@index([examId, sectionIndex, slotIndex])
+  @@index([problemId])
+}
+
+model OfficialPlacement {
+  id             String        @id @default(uuid())
+  organizationId String?
+  problemId      String
+  examId         String?
+  roundName      String?
+  slotLabel      String?
+  publishedAt    DateTime      @default(now())
+  notes          String?       @db.Text
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  problem        Problem       @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  exam           Exam?         @relation(fields: [examId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([problemId])
+  @@index([examId])
+}
+
+// E6 — registry: per-org embedding metadata. The actual `vector` column is
+// added via Supabase SQL (server/supabase/registry-vectors.sql) because
+// pgvector is not present in the local dev Postgres. Similarity search reads
+// the vector through $queryRaw and falls back to metadata when unavailable.
+// Keyed HMAC tokens: searchable without storing the statement in the clear.
+// `token` is an HMAC of one normalized word, so it can be grouped and counted
+// but not reversed without the key. Rotate PROSE_SEARCH_INDEX_KEY only with a
+// backfill.
+model ProblemSearchToken {
+  id             String   @id @default(uuid())
+  problemId      String
+  organizationId String?
+  token          String
+  createdAt      DateTime @default(now())
+  problem        Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@unique([problemId, token])
+  @@index([organizationId, token])
+  @@index([problemId])
+}
+
+model ProblemEmbedding {
+  id             String                       @id @default(uuid())
+  organizationId String?
+  problemId      String                       @unique
+  model          String                       @default("zero-gpu/gte-large")
+  dims           Int                          @default(1536)
+  status         String                       @default("queued") // queued | indexing | indexed | failed
+  errorMessage   String?                      @db.Text
+  retryCount     Int                          @default(0)
+  indexedAt      DateTime?
+  createdAt      DateTime                     @default(now())
+  updatedAt      DateTime                     @updatedAt
+  // pgvector column is maintained by Supabase SQL; raw similarity queries
+  // in routes/registry.js access it directly.
+  embedding      Unsupported("vector(1536)")?
+  problem        Problem                      @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  organization   Organization?                @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([status])
+}
+
+// Read-only external problem corpus for Scout ideation, Elo calibration and
+// editor audits. Global reference rows, isolated from workspace `Problem`
+// tables: no organizationId, no tenant relations and no writes from app tools.
+// Vectors use NVIDIA NIM's 1024-dimension embedding models; raw CTE search in
+// lib/externalCorpus.js reads them and lib/scoutTools.js exposes the read-only tool.
+model ExternalProblem {
+  id                     String                       @id @default(uuid())
+  contest                String
+  year                   Int
+  round                  String
+  slot                   Int?
+  sourceUrl              String                       @unique
+  eloAnchor              Int?
+  statement              String                       @db.Text
+  answer                 String?                      @db.Text
+  solution               String?                      @db.Text
+  abstractCore           String                       @default("") @db.Text
+  keyMechanism           String                       @default("") @db.Text
+  techniqueTags          String[]                     @default([])
+  solutionStepCount      Int?
+  computationalHeaviness String?
+  surfaceVec             Unsupported("vector(1024)")?
+  structuralVec          Unsupported("vector(1024)")?
+  createdAt              DateTime                     @default(now())
+  updatedAt              DateTime                     @updatedAt
+
+  @@index([contest, year])
+  @@index([eloAnchor])
+}
+
+// ── Job queue (V2 Phase 8 / §10.6) ───────────────────────────────────────
+// Postgres-backed async work for compile, grading, embeddings, email, etc.
+// Workers claim rows with FOR UPDATE SKIP LOCKED (see lib/jobs.js).
+// No organizationId column: payload may carry org scope; system jobs are global.
+model Job {
+  id        String    @id @default(uuid())
+  kind      String
+  payload   Json      @default("{}")
+  status    String    @default("queued") // queued | running | done | failed
+  attempts  Int       @default(0)
+  runAt     DateTime  @default(now())
+  lockedAt  DateTime?
+  lockedBy  String?
+  result    Json?
+  error     String?   @db.Text
+  createdAt DateTime  @default(now())
+
+  @@index([status, runAt])
+}
+
+// ── Product funnel events (V2 onboarding gate) ──────────────────────────
+// Lightweight first-party telemetry for the onboarding wizard: one row per
+// step event, org/user attached when known, freeform metadata. Never stores
+// plaintext PII. Used to measure the workspace → tournament → OTP → HQ funnel.
+model FunnelEvent {
+  id             String        @id @default(uuid())
+  eventName      String
+  organizationId String?
+  userId         String?
+  metadata       Json          @default("{}")
+  ipAddress      String?
+  createdAt      DateTime      @default(now())
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  user           User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([eventName, createdAt])
+  @@index([organizationId])
+  @@index([userId])
+}
+
+// One durable row per completed Scout turn. The message and reply are what the
+// user already saw; events are names only. No system prompt, hidden context or
+// history is stored here. A report references the caller's own turn.
+model ScoutTurn {
+  id             String        @id @default(uuid())
+  userId         String
+  organizationId String
+  problemId      String?
+  pageKind       String        @default("unknown")
+  message        String        @db.Text
+  reply          String?       @db.Text
+  refusalCode    String?
+  events         Json          @default("{}")
+  createdAt      DateTime      @default(now())
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reports        ScoutReport[]
+
+  @@index([userId, createdAt])
+  @@index([organizationId, createdAt])
+  @@index([problemId])
+}
+
+// A user-reported Scout reply, preserved as a snapshot for owner review. It
+// references the turn only to prove ownership and to make double-reporting
+// impossible; nothing in this table is used to apply an edit or change a
+// rating.
+model ScoutReport {
+  id             String       @id @default(uuid())
+  turnId         String
+  userId         String
+  organizationId String
+  problemId      String?
+  pageKind       String       @default("unknown")
+  message        String       @db.Text
+  reply          String?      @db.Text
+  refusalCode    String?
+  events         Json         @default("{}")
+  reason         String?
+  note           String?      @db.Text
+  createdAt      DateTime     @default(now())
+  turn           ScoutTurn    @relation(fields: [turnId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([turnId, userId])
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+}
+
+// Server-side Scout history. One rolling conversation per member per
+// workspace; the cleanup job deletes rows whose last turn is older than 30
+// days. Messages are capped by the writer.
+model ScoutConversation {
+  id             String       @id @default(uuid())
+  userId         String
+  organizationId String
+  messages       Json         @default("[]")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, organizationId])
+  @@index([organizationId, updatedAt])
+}
+
+// One background Scout audit finding for an author's problem. Rows are private
+// to the author and never joined into problem, inventory or review payloads.
+// `contentHash` ties a finding to the exact content it reviewed; an edit clears
+// the problem's checked flag and supersedes the old finding. A finding waits
+// with `promptPending` until a Daily Brief is saved, then re-confirms after
+// seven days (`nextConfirmAt`) without nagging every day.
+model ScoutProblemFinding {
+  id              String    @id @default(uuid())
+  problemId       String
+  authorId        String
+  organizationId  String
+  contentHash     String
+  category        String    @default("other") // answer | solution | statement | typo | wording | other
+  summary         String    @db.Text
+  detail          String    @db.Text
+  status          String    @default("open") // open | dismissed | fixed | superseded
+  promptPending   Boolean   @default(true)
+  lastConfirmedAt DateTime  @default(now())
+  nextConfirmAt   DateTime?
+  promptedAt      DateTime?
+  dismissedAt     DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  problem         Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  author          User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([authorId, organizationId, status, promptPending])
+  @@index([problemId, status])
+  @@index([status, nextConfirmAt])
+}
+
+// Completed background audit record. Only `kind = "first"` rows count toward
+// the five-per-author rolling 24-hour limit; `confirmation` rows are the
+// seven-day follow-up and are rate-limited separately.
+model ScoutProblemCheck {
+  id             String   @id @default(uuid())
+  problemId      String
+  authorId       String
+  organizationId String
+  kind           String   @default("first") // first | confirmation
+  outcome        String // clean | issue
+  contentHash    String
+  createdAt      DateTime @default(now())
+  problem        Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  author         User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([authorId, kind, createdAt])
+  @@index([problemId, createdAt])
+}
+
+// Phase 1 — a conversation a member can name, pin and come back to. The old
+// single ScoutConversation row is still written as a fallback and is folded
+// into the first thread by the migration; nothing is deleted by the fold.
+model ScoutThread {
+  id                 String         @id @default(uuid())
+  userId             String
+  organizationId     String
+  title              String         @default("New chat")
+  kind               String         @default("chat")
+  pinnedAt           DateTime?
+  archivedAt         DateTime?
+  lastMessageAt      DateTime       @default(now())
+  // Folded history. summaryThroughTurn is the count of messages the summary
+  // already covers, so the reader can show "Earlier messages compacted" in
+  // place of exactly that range.
+  summary            String?        @db.Text
+  summaryThroughTurn Int            @default(0)
+  tokens             Int            @default(0)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization       Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  messages           ScoutMessage[]
+
+  @@index([userId, organizationId, lastMessageAt])
+  @@index([organizationId, lastMessageAt])
+  @@index([userId, pinnedAt])
+}
+
+// One row per message the member already saw. `trace` carries the phase/tool
+// record the page replays; `actions` carries per-proposal decisions so an
+// accepted card cannot be accepted twice after a reload. Neither is a model
+// input on its own.
+model ScoutMessage {
+  id          String      @id @default(uuid())
+  threadId    String
+  role        String
+  content     String      @db.Text
+  trace       Json        @default("{}")
+  actions     Json        @default("{}")
+  refusalCode String?
+  createdAt   DateTime    @default(now())
+  thread      ScoutThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+
+  @@index([threadId, createdAt])
+}
+
+// Typed memory: what the member stated about themselves or the workspace,
+// deduped by kind+key per account. organizationId stays nullable so an
+// account-level note can follow a person across workspaces; every row is still
+// owned by one user, which is what the RLS policy keys on.
+model ScoutMemory {
+  id             String        @id @default(uuid())
+  userId         String
+  organizationId String?
+  kind           String
+  key            String
+  value          String        @db.Text
+  source         String        @default("user")
+  confidence     Float         @default(1)
+  pinned         Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  lastUsedAt     DateTime?
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, kind, key])
+  @@index([organizationId, lastUsedAt])
+  @@index([userId, pinned])
+}

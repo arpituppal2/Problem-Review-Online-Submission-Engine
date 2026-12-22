@@ -1,0 +1,16 @@
+{
+  "_note": "Copy this file to contest-sources.json and replace the example URLs with official public contest archive URLs you are allowed to fetch. Respect each site's terms and robots.txt. Use problemUrl for a combined problem+solution page, or problemUrl plus solutionUrl for separate sets.",
+  "sources": [
+    {
+      "contest": "Example Official Contest",
+      "year": 2025,
+      "round": "Round 1",
+      "format": "html",
+      "problemUrl": "https://example.org/contest/2025/round-1/problems",
+      "solutionUrl": "https://example.org/contest/2025/round-1/solutions",
+      "sourceUrl": "https://example.org/contest/2025/round-1/problems",
+      "allowedHosts": ["example.org"],
+      "license": "Check the official site terms before reuse."
+    }
+  ]
+}

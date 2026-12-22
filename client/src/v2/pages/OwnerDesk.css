@@ -1,0 +1,947 @@
+/* V2 owner desk — matches the 236px owner rail and 56px title bar mockup. */
+
+.v2-owner {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font);
+}
+
+.v2-owner-side {
+  min-height: 100vh;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 12px 14px;
+  background: var(--bg);
+  border-right: var(--hairline) solid var(--line);
+  box-sizing: border-box;
+}
+
+.v2-owner-side-top {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-owner-side-top > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--t1);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.v2-owner-side-top > div {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.v2-owner-side-top > div a,
+.v2-owner-side-top > div button {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.v2-owner-side-top > div a:hover,
+.v2-owner-side-top > div button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-owner-kicker {
+  margin: 18px 10px 10px;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-owner-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.v2-owner-nav button {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-owner-nav button:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-owner-nav button.is-active {
+  background: var(--selected);
+  color: var(--t1);
+}
+
+.v2-owner-account {
+  margin-top: auto;
+  padding: 12px 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.v2-owner-avatar {
+  width: 26px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #b44d28;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.v2-owner-account div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-owner-account strong {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v2-owner-account span:last-child {
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-owner-main {
+  min-width: 0;
+  background: var(--panel);
+}
+
+.v2-owner-head {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 0 24px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-owner-head h1 {
+  margin: 0;
+  font-family: var(--font);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v2-owner-search {
+  height: 28px;
+  width: 190px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 9px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 6px;
+  color: var(--t3);
+}
+
+.v2-owner-search input {
+  width: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: 12px;
+}
+
+.v2-owner-stats {
+  display: flex;
+  gap: 58px;
+  padding: 46px 24px 48px;
+}
+
+.v2-owner-stats div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.v2-owner-stats strong {
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.v2-owner-stats span {
+  color: var(--t3);
+  font-size: 12px;
+}
+
+.v2-owner-table-wrap {
+  padding: 0 24px 32px;
+  /* The sweep tables carry ids and timestamps that can outgrow a tablet's
+     content column; scrolling the table itself keeps the page from widening. */
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.v2-owner-id {
+  font-family: var(--mono);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.v2-owner-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.v2-owner-table th {
+  padding: 10px 0;
+  border-top: var(--hairline) solid var(--line);
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.v2-owner-table td {
+  padding: 12px 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-owner-table th:first-child,
+.v2-owner-table td:first-child {
+  width: 38%;
+}
+
+.v2-owner-empty {
+  color: var(--t3);
+  padding: 22px 0;
+}
+
+.v2-owner-state,
+.v2-owner-error,
+.v2-owner-notice {
+  margin: 24px;
+  padding: 12px 14px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.v2-owner-state {
+  color: var(--t3);
+}
+
+.v2-owner-error {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.v2-owner-notice {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+/* A failed load says what happened and offers the two ways out: retry the
+   reads, or leave the desk. */
+.v2-owner-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v2-owner-error__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Phones hide the account block, so the sign-out control has to say what it is
+   instead of being a bare shield icon. */
+.v2-owner-signout span {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .v2-owner-side-top > div button.v2-owner-signout {
+    width: auto;
+    height: 44px;
+    padding: 0 10px;
+    gap: 6px;
+    font-size: 12px;
+  }
+
+  .v2-owner-signout span {
+    display: inline;
+  }
+}
+
+.v2-owner-panel {
+  padding: 36px 24px;
+  max-width: 780px;
+}
+
+.v2-owner-panel h2 {
+  margin: 0 0 12px;
+  font-family: var(--font);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.v2-owner-copy {
+  color: var(--t2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.v2-owner-list {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-owner-list > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-owner-list strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.v2-owner-list span {
+  color: var(--t3);
+  font-size: 12px;
+}
+
+.v2-owner-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-top: 20px;
+  padding: 16px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+}
+
+.v2-owner-switch-row strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.v2-owner-switch-row button,
+.v2-owner-link-button {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font: inherit;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.v2-owner-audit {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-owner-audit > div {
+  padding: 12px 0;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-owner-audit strong {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.v2-owner-audit p {
+  margin: 4px 0;
+  color: var(--t2);
+  font-size: 13px;
+}
+
+.v2-owner-audit span {
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-owner-panel--wide {
+  max-width: 980px;
+}
+
+.v2-owner-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.v2-owner-subtle {
+  display: block;
+  margin-top: 3px;
+  color: var(--t3);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.v2-owner-actions {
+  text-align: right;
+}
+
+.v2-owner-table tr.is-open > td {
+  background: var(--hover);
+}
+
+.v2-owner-access {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--hover);
+  color: var(--t3);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.v2-owner-access.is-active {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.v2-owner-access.is-paused {
+  background: var(--warn-soft, var(--hover));
+  color: var(--warn, var(--t2));
+}
+
+.v2-owner-access.is-banned,
+.v2-owner-access.is-deleting {
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.v2-owner-drawer {
+  margin: 12px 0 18px;
+  padding: 16px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 9px;
+  box-shadow: var(--edge-shadow-card);
+  background: var(--panel);
+}
+
+.v2-owner-drawer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-owner-drawer-head div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v2-owner-drawer-head strong {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.v2-owner-drawer-head span {
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-owner-drawer-alert {
+  margin-top: 12px;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.v2-owner-drawer-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.v2-owner-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 7px;
+}
+
+.v2-owner-control h3 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.v2-owner-control p {
+  margin: 0;
+  color: var(--t3);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.v2-owner-control label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--t3);
+  font-size: 10px;
+}
+
+.v2-owner-control input,
+.v2-owner-control select,
+.v2-owner-control textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--t1);
+  font: inherit;
+  font-size: 12px;
+}
+
+.v2-owner-control input,
+.v2-owner-control select {
+  height: 28px;
+  padding: 0 8px;
+}
+
+.v2-owner-control textarea {
+  min-height: 54px;
+  padding: 7px 8px;
+  resize: vertical;
+}
+
+.v2-owner-control input:focus,
+.v2-owner-control select:focus,
+.v2-owner-control textarea:focus {
+  outline: none;
+  border-color: var(--t3);
+}
+
+.v2-owner-control small {
+  color: var(--t3);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.v2-owner-control-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.v2-owner-check {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 7px !important;
+  color: var(--t2) !important;
+  font-size: 11px !important;
+}
+
+.v2-owner-check input {
+  width: auto;
+  height: auto;
+}
+
+.v2-owner-primary,
+.v2-owner-secondary,
+.v2-owner-danger-button,
+.v2-owner-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.v2-owner-primary {
+  border: 0;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.v2-owner-secondary {
+  border: var(--hairline) solid var(--edge-line);
+  background: var(--panel);
+  color: var(--t1);
+}
+
+.v2-owner-danger-button {
+  border: var(--hairline) solid color-mix(in srgb, var(--bad) 35%, transparent);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.v2-owner-ghost {
+  border: 0;
+  background: transparent;
+  color: var(--t3);
+}
+
+.v2-owner-primary:disabled,
+.v2-owner-secondary:disabled,
+.v2-owner-danger-button:disabled,
+.v2-owner-ghost:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.v2-owner-manager-add {
+  display: flex;
+  gap: 6px;
+}
+
+.v2-owner-manager-add input {
+  flex: 1;
+}
+
+.v2-owner-manager-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.v2-owner-manager-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--hover);
+}
+
+.v2-owner-manager-list span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--t2);
+  font-size: 11px;
+}
+
+.v2-owner-recovery-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.v2-owner-recovery-link label {
+  color: var(--t3);
+  font-size: 10px;
+}
+
+.v2-owner-recovery-link input {
+  width: 100%;
+  height: auto;
+  min-height: 28px;
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.v2-owner-recovery-link small {
+  color: var(--t3);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.v2-owner-danger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 12px;
+  padding: 12px 13px;
+  border: var(--hairline) solid color-mix(in srgb, var(--bad) 24%, var(--line));
+  border-radius: 7px;
+}
+
+.v2-owner-danger div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v2-owner-danger strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.v2-owner-danger p {
+  margin: 0;
+  color: var(--t3);
+  font-size: 11px;
+}
+
+.v2-owner-ticket-list,
+.v2-owner-abuse-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.v2-owner-ticket {
+  padding: 12px 13px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 7px;
+}
+
+.v2-owner-ticket-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v2-owner-ticket-head strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.v2-owner-ticket-head span {
+  color: var(--t3);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.v2-owner-ticket p {
+  margin: 7px 0 0;
+  color: var(--t2);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.v2-owner-ticket-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.v2-owner-abuse-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 13px;
+  border: var(--hairline) solid color-mix(in srgb, var(--bad) 25%, var(--line));
+  border-radius: 7px;
+  background: var(--bad-soft);
+}
+
+.v2-owner-abuse-row div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.v2-owner-abuse-row strong {
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.v2-owner-abuse-row span {
+  color: var(--bad);
+  font-size: 11px;
+}
+
+@media (max-width: 760px) {
+  .v2-owner-drawer-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-owner-control-row {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-owner-danger,
+  .v2-owner-section-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 760px) {
+  .v2-owner {
+    grid-template-columns: 1fr;
+  }
+
+  .v2-owner-side {
+    min-height: 0;
+    border-right: 0;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .v2-owner-nav {
+    flex-direction: row;
+    min-width: 0;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .v2-owner-nav button {
+    white-space: nowrap;
+  }
+
+  .v2-owner-account {
+    display: none;
+  }
+
+  .v2-owner-stats {
+    gap: 28px;
+    padding: 28px 16px;
+    flex-wrap: wrap;
+  }
+
+  .v2-owner-head {
+    padding: 0 16px;
+  }
+
+  .v2-owner-search {
+    width: 130px;
+  }
+
+  .v2-owner-table-wrap {
+    padding: 0 16px 24px;
+    overflow-x: auto;
+  }
+
+  .v2-owner-table {
+    min-width: 620px;
+  }
+}
+
+/* Phone: a five-column table cannot stay a table. Each record becomes a short
+   label/value list, the shape Apple recommends for compact widths, so nothing
+   has to be dragged sideways to read. */
+@media (max-width: 760px) {
+  .v2-owner-table--records {
+    min-width: 0;
+  }
+
+  .v2-owner-table--records thead {
+    display: none;
+  }
+
+  .v2-owner-table--records tbody,
+  .v2-owner-table--records tr,
+  .v2-owner-table--records td {
+    display: block;
+    width: auto;
+  }
+
+  .v2-owner-table--records tr {
+    display: grid;
+    gap: 4px;
+    padding: 10px 0 12px;
+    border-bottom: var(--hairline) solid var(--line);
+  }
+
+  .v2-owner-table--records td {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 10px;
+    padding: 3px 0;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* The desktop rule gives the first column 38%; on a stacked record every
+     cell needs the full width, so this selector has to outrank it. */
+  .v2-owner-table.v2-owner-table--records td:first-child,
+  .v2-owner-table.v2-owner-table--records th:first-child {
+    width: auto;
+  }
+
+  .v2-owner-table--records td::before {
+    content: attr(data-label);
+    color: var(--t3);
+    font-size: 12px;
+  }
+
+  .v2-owner-nav button {
+    min-height: 44px;
+  }
+
+  .v2-owner-section-head button {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}

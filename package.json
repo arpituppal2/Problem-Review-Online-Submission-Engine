@@ -1,0 +1,47 @@
+{
+  "name": "math-competition-platform",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm install && cd client && npm install && cd ../server && npm install",
+    "setup:all": "docker-compose up -d && npm run install:all && cd server && npm run db:setup",
+    "test": "npm run test:server",
+    "test:server": "cd server && npm test",
+    "test:coverage": "cd server && npm run test:coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:client": "cd client && npm run dev",
+    "dev:server": "cd server && npm run dev",
+    "build": "cd client && npm run build && cd ../server && npm run build",
+    "check:prisma": "node scripts/verify-schema.mjs",
+    "check:schema": "node scripts/verify-schema.mjs",
+    "check:routes": "node scripts/check-route-manifest.mjs",
+    "check:lint-changed": "node scripts/lint-changed.mjs",
+    "corpus:ingest": "node --experimental-strip-types scripts/ingest-external-corpus.ts",
+    "corpus:fetch": "node --experimental-strip-types scripts/fetch-contest-corpus.ts",
+    "corpus:tag-problems": "node --experimental-strip-types scripts/tag-problem-techniques.ts",
+    "prepare": "husky"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^21.2.4",
+    "@commitlint/config-conventional": "^21.2.4",
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.0.7",
+    "eslint": "^10.14.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-unused-imports": "^4.4.1",
+    "globals": "^17.14.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.0",
+    "playwright": "^1.65.0",
+    "prettier": "^3.10.0",
+    "prisma": "^5.22.0",
+    "supabase": "^3.1.0"
+  }
+}

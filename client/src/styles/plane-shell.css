@@ -1,0 +1,1265 @@
+/*
+  Plane shell chrome — loaded ONLY by the plane entry (main.plane.jsx).
+
+  The V2 app root is .v2-app; no runtime element receives .plane-shell, so the
+  vendored scoped Tailwind sheet and every .plane-shell override were removed.
+  The unscoped .plane-* chrome classes below remain live.
+*/
+
+/* vendor/plane.css pins --font-body/--font-heading to "Inter Variable" on
+   :root; re-pin to the app font (IBM Plex Sans) so the shell renders in it.
+   !important because the vendor block is unscoped and, in the production
+   bundle, ordered after this one — without it the built app kept Inter here
+   while the dev server (separate stylesheets) did not. */
+:root {
+  --font-heading: var(--font-sans) !important;
+  --font-body: var(--font-sans) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   COUNTERACT PLANE PREFLIGHT RESETS
+   vendor/plane.css contains `.plane-shell button { border-radius: 0; }`
+   which stripped border-radius from all buttons in the shell.
+   Restore standard smooth radii (True Linear standards: 6-8px cards/inputs, 9999px pills/avatars).
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════════════════════════
+   MOTION SCALE (150%)
+   The generated Plane sheet declares its Tailwind motion defaults on `:root`
+   (`--animate-spin: spin 1s`, `--animate-slide-* ... .25s`, and
+   `--default-transition-duration: .15s`, which every vendored `transition-*`
+   utility reads). Those are the only durations the app does not own, so they
+   are restated here at 1.5x to match the scaled motion tokens in tokens.css.
+   `html:root .plane-shell` outranks the generated `:root` regardless of import
+   order — the vendored file is emitted per component, so order is not fixed.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* Tailwind rounded utilities override within plane-shell: Linear standard scale */
+
+/* Specific buttons and interactive controls within plane-shell */
+
+/* Circular & pill elements in shell: true rounded-full */
+
+/* Demo controls: Linear 6px corners */
+
+/* Action buttons, header buttons, inputs — Linear standard 6px */
+
+/* ══════════════════════════════════════════════════════════════════════
+   SPECIFICITY: one-class rules vs Plane preflight
+
+   Plane's preflight ships `.plane-shell button, .plane-shell h1 { font: inherit;
+   font-size: inherit; font-weight: inherit }` at (0,1,1). Every one-class rule
+   in this app's own stylesheets is (0,1,0), so the preflight silently won. Two
+   measured consequences (scripts/qa-linear-parity.mjs):
+
+     • `.page-header__title` asked for 15px/600 and rendered 16px/400, because
+       the h1 inherited body's font instead.
+     • `.plane-nav-link` measured 40.4px rows in the settings sidebar against
+       30.8px everywhere else. The same nav item is an <a> in the main sidebar
+       (no preflight match) and a <button> in settings (preflight match), so one
+       surface gained 10px per row from the element type alone. Note it is the
+       `font` SHORTHAND that does it: it carries `line-height` too, so scoping
+       `font-size` alone left the row too tall.
+
+   Scoping these under `.plane-shell` (0,2,0) restores the authored values and
+   makes an anchor and a button render as the same nav row.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Header band — Linear's 48px titled row ──────────────────────────────
+   Linear's header is a 48px band with a 13px/500 title vertically centered and
+   the hairline as its bottom edge. At 30–35px with a 16px/400 title it read as
+   a loose page heading rather than a chrome row. min-height (not height) leaves
+   room for `meta` and breadcrumbs, which legitimately need more than one line. */
+
+/* Inside the band the hairline IS the bottom edge, so the old 8px padding plus
+   12px margin below a 35px row was 20px too tall and double-counted. Pages
+   separate the header from the next block with their own layout, and the +13px
+   min-height keeps the total footprint roughly neutral. */
+
+/* ── Nav rows: identical whether the item renders as <a> or <button> ─────
+   line-height is set explicitly for the same reason as font-size: the preflight
+   `font: inherit` restores line-height along with everything else. */
+
+/* ── Root ──────────────────────────────────────────────────────────────── */
+
+/* ── Sidebar ───────────────────────────────────────────────────────────── */
+.plane-sidebar {
+  /* --sidebar-w comes inline from AppShell drag state (180–320px, clamped).
+     The fallback matches AppShell's default (198 — Linear's width); it used
+     to say 240, so the two default-width sources disagreed by 42px. */
+  width: var(--sidebar-w, 198px);
+  background: var(--sidebar-bg, var(--org-sidebar, var(--linear-sidebar)));
+  /* The single hairline between nav and content. No card frame, no shadow. */
+  border-right: 1px solid var(--sidebar-border);
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  height: auto;
+  padding-block: 12px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 50;
+  transition: width var(--plane-ease); /* impeccable-disable-line layout-transition -- deliberate sidebar collapse */
+  overflow: visible;
+}
+.plane-sidebar.collapsed {
+  width: 64px !important;
+}
+
+/* Drag-to-resize: while dragging, freeze the width transition so the edge
+   tracks the pointer 1:1; the release restores easing (cheap GPU width anim). */
+.plane-sidebar[data-resizing],
+body.plane-sidebar-resizing .plane-sidebar:not(.collapsed) {
+  transition: none;
+}
+body.plane-sidebar-resizing {
+  cursor: col-resize !important;
+}
+body.plane-sidebar-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+.plane-sidebar__resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 10px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 40;
+  background: transparent;
+  touch-action: none;
+}
+.plane-sidebar__resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 34px;
+  border-radius: 2px;
+  background: transparent;
+  transition: background var(--plane-ease);
+}
+.plane-sidebar__resize-handle:hover::after,
+.plane-sidebar__resize-handle:focus-visible::after,
+body.plane-sidebar-resizing .plane-sidebar__resize-handle::after {
+  background: var(--accent, #2774ae);
+}
+.plane-sidebar__resize-handle:focus-visible {
+  outline: none;
+}
+
+/* Header: logo stays visible when collapsed (click = expand); PanelLeftOpen
+   lives in the vertical actions stack. */
+.plane-sidebar__header {
+  position: relative;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 0;
+  border-bottom: none;
+  cursor: default;
+  overflow: hidden;
+}
+.plane-sidebar__logo {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  /* contain (not cover) so custom square marks are not edge-cropped */
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.plane-sidebar__logo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  margin: 0;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+}
+.plane-sidebar__logo-btn:hover {
+  background: var(--sidebar-hover-bg, rgba(128, 128, 128, 0.1));
+}
+.plane-sidebar__logo-btn:focus-visible {
+  outline: 2px solid var(--background-color-accent-primary);
+  outline-offset: 1px;
+}
+.plane-sidebar__logo-swap {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+}
+/* Collapsed: hover/focus replaces logo with expand control (no teleport) */
+.plane-sidebar.collapsed .plane-sidebar__logo-btn:hover .plane-sidebar__logo,
+.plane-sidebar.collapsed
+  .plane-sidebar__logo-btn:focus-visible
+  .plane-sidebar__logo {
+  opacity: 0;
+}
+.plane-sidebar.collapsed
+  .plane-sidebar__logo-btn:hover
+  .plane-sidebar__logo-swap,
+.plane-sidebar.collapsed
+  .plane-sidebar__logo-btn:focus-visible
+  .plane-sidebar__logo-swap {
+  display: inline-flex;
+}
+.plane-sidebar__ws-name {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.plane-sidebar__ws-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+  padding: 4px 6px;
+  margin: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--plane-ease);
+}
+.plane-sidebar__ws-btn:hover {
+  background: var(--sidebar-hover-bg, rgba(128, 128, 128, 0.1));
+}
+.plane-sidebar__ws-chevron {
+  flex-shrink: 0;
+  color: var(--text-tertiary, #8a8f98);
+  opacity: 0.8;
+}
+.plane-sidebar__header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.plane-sidebar__collapse {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--plane-ease),
+    color var(--plane-ease);
+}
+.plane-sidebar__collapse:hover {
+  background: var(--background-color-layer-2-hover, rgba(128, 128, 128, 0.12));
+  color: var(--text-primary);
+}
+
+/* Collapsed header: the same row as the expanded one — same 60px height — with
+   only the logo left in it, so neither the header's height nor the logo's
+   position shifts when the rail collapses. Centering the logo in the rail with
+   `justify-content: center` would make it travel sideways for the whole width
+   transition (the rail is 64px at the end but ~180px at the start), so the logo
+   is centred with a FIXED inset instead: rail 64px, button 40px → 12px each
+   side. The logo doubles as the expand control (hover swaps it for
+   PanelLeftOpen). */
+.plane-sidebar.collapsed .plane-sidebar__header {
+  justify-content: flex-start;
+  align-items: center;
+  min-height: 60px;
+  padding: 8px 0 0 12px;
+}
+.plane-sidebar.collapsed .plane-sidebar__header-actions {
+  display: none !important;
+}
+.plane-sidebar.collapsed .plane-sidebar__logo-btn {
+  width: 40px;
+  height: 40px;
+}
+.plane-sidebar.collapsed .plane-sidebar__logo {
+  width: 36px;
+  height: 36px;
+  transition: opacity var(--motion-duration-180) var(--motion-ease-default);
+}
+
+/* Search row — one slot, one size, in both states. It used to sit in the
+   header next to Collapse when expanded and drop below the logo when the rail
+   collapsed, so the button moved every time the width changed. It borrows the
+   nav row's metrics (see .plane-nav-link) so it lines up with the links below
+   and its icon column never moves. */
+
+/* Create button */
+.plane-sidebar__create {
+  padding: 8px 10px;
+}
+.plane-sidebar.collapsed .plane-sidebar__create {
+  padding: 8px 6px;
+}
+.plane-create-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  background: var(--background-color-accent-primary);
+  border: none;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--plane-ease),
+    transform var(--motion-instant) var(--ease-out);
+}
+.plane-create-btn:hover {
+  background: var(--background-color-accent-primary-hover);
+}
+.plane-create-btn:active {
+  transform: scale(0.98);
+}
+.plane-sidebar.collapsed .plane-create-btn {
+  padding: 6px 0;
+}
+
+/* Nav */
+.plane-sidebar__nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  transition:
+    transform var(--motion-slow) var(--ease-out-quart),
+    opacity var(--motion-base) var(--ease-out);
+}
+.plane-sidebar__nav--settings {
+  animation: plane-settings-nav-in var(--motion-slow) var(--ease-out-quart);
+}
+@keyframes plane-settings-nav-in {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+/* Header actions: the collapse control only — search has its own row below the
+   header (see .plane-sidebar__search) so it never moves. */
+/* The collapsed rail keeps the EXPANDED rows' metrics exactly: same 30px rows,
+   same 10px margins, same 7px/10px padding — so the icon column (x=20) and the
+   vertical rhythm hold still while only the labels clip away. `stretch` plus
+   the rows' own width keeps them anchored as the aside's width animates. */
+.plane-sidebar.collapsed .plane-sidebar__nav {
+  align-items: stretch;
+  padding: 2px 0 8px;
+}
+.plane-nav-section {
+  padding: 12px 16px 4px;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.plane-nav-section--sub {
+  padding-top: 8px;
+}
+/* Hairline divider closing each labelled group (skipped for the last group) */
+.plane-nav-group__rule {
+  height: 1px;
+  margin: 8px 10px 6px;
+  background: var(--border-subtle, rgba(128, 128, 128, 0.16));
+}
+.plane-nav-group:last-child .plane-nav-group__rule {
+  display: none;
+}
+/* Collapsed rail: the group hairline condenses to a dash rather than
+   disappearing with the group label — the rail keeps its grouping. Positioned
+   off the icon column (11 + 9) instead of `auto`, which would re-centre the
+   dash against the animating rail width and slide it across. */
+.plane-sidebar.collapsed .plane-nav-group__rule {
+  width: 24px;
+  margin: 8px 0 6px 20px;
+}
+.plane-nav-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  position: relative; /* anchors the collapsed unread dot */
+  margin: 1px 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  color: var(--sidebar-text);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background var(--plane-ease),
+    color var(--plane-ease),
+    padding var(--plane-ease); /* the rail's centred inset, see .collapsed */
+  width: calc(100% - 20px);
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  position: relative;
+  z-index: 1; /* sit above the sliding .plane-nav-pill */
+}
+.plane-nav-link:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--text-primary);
+}
+.plane-nav-link.active {
+  background: transparent;
+  color: var(--sidebar-active-text);
+  font-weight: 600;
+}
+/* Sliding highlight that tracks the active nav item (Linear-style). */
+.plane-sidebar__nav {
+  position: relative;
+}
+.plane-nav-pill {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  right: 10px;
+  height: 0;
+  border-radius: var(--radius-md);
+  background: rgba(var(--accent-rgb, 39, 116, 174), 0.08);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform var(--motion-duration-270)
+      var(--motion-ease-curve-cubic-bezier-0-2-0-0-1),
+    opacity var(--motion-duration-180) var(--motion-ease-default);
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .plane-nav-pill {
+    transition: none;
+  }
+}
+.plane-nav-link.active::before {
+  content: none;
+}
+.plane-nav-back {
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.plane-nav-link__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+.plane-nav-link__label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 20rem; /* generous: a transition end value, never a width cap (sidebar max is 320px) */
+  transition:
+    opacity var(--motion-fast) var(--motion-ease-premium),
+    max-width var(--motion-base) var(--motion-ease-premium);
+}
+/* The label stays mounted in the rail and is clipped + faded out, so it neither
+   pops while the rail is still wide nor pours text into a 64px column. */
+.plane-nav-link.collapsed .plane-nav-link__label {
+  max-width: 0;
+  opacity: 0;
+}
+/* Collapsed row: the expanded row with its label clipped, not a 42px tile.
+   The taller tiles were what made every icon read as bigger and the list
+   looser once the rail narrowed — the glyphs are the same 15px in both states.
+   The icon leads the row, so the shrinking label behind it never moves it.
+
+   The rail is 64px wide and rows are `100% - 20px` (44px), so the glyph column
+   only lands on the rail's centre (x=32) when the side padding is
+   (44 - 15) / 2 = 14.5px. It is a FIXED inset rather than `justify-content:
+   center` so the icon keeps one x through the width animation; the padding
+   itself is transitioned, so the 4.5px it gains over the expanded row eases in
+   step with the rail instead of jumping. */
+.plane-nav-link.collapsed {
+  justify-content: flex-start;
+  align-items: center;
+  margin: 1px 10px;
+  padding: 7px 14.5px;
+  gap: 0; /* the mounted label is 0-width; a 9px gap would shove the icon left */
+  width: calc(100% - 20px);
+  min-height: 30px;
+  height: auto;
+  max-width: none;
+}
+
+/* Footer: the live chat button + account chip + (in demo) the demo control */
+.plane-sidebar__footer {
+  border-top: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.16));
+  border-bottom: none;
+  box-shadow: none;
+  padding: 6px 6px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: visible;
+  position: relative;
+  z-index: 60;
+}
+
+/* Sidebar Live Chat Button */
+.plane-sidebar__chat-item {
+  width: 100%;
+}
+
+/* Collapsed rail state for chat button */
+/* Hover-peek hotzone (owner-panel pattern): a thin strip on the left edge
+   that temporarily expands a collapsed rail. Touch and narrow viewports
+   never see it — hover only. */
+@media (hover: hover) and (min-width: 1024px) {
+}
+/* Account chip: avatar + name, one full-width row measured like the nav
+   links. Prefixed with `.plane-shell` on purpose: the vendored preflight
+   ships `.plane-shell button { font-size: inherit }` (0,1,1), which outranks
+   a bare class selector and silently resets this label to 16px. */
+.plane-account-chip:focus-visible {
+  outline: 2px solid var(--background-color-accent-primary);
+  outline-offset: -2px;
+}
+/* Same clip-and-fade as the nav labels: the rail never renders a half-width
+   word while the width animates. */
+/* Collapsed rail: the footer keeps its expanded metrics too — same padding,
+   same 34px chip rows — but the avatar is inset so it lands on the rail's
+   centre (footer row = 52px, avatar 24px → (52 - 24) / 2 = 14px) instead of
+   hanging off the left edge. Only the labels and chevrons clip away (above). */
+
+/* ── Rail tooltips (collapsed sidebar) ──────────────────────────────────────
+   One bubble rendered inside the aside, positioned by AppShell from the
+   hovered item's rect. It lives on the aside rather than on the item because
+   the nav scrolls and clips its overflow — a tip parented to a nav item would
+   be cut off at the rail's edge. */
+
+@keyframes plane-rail-tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+
+/* Account menu — portalled to body, so it is OUTSIDE .plane-shell: explicit
+   font-size/family here (the shell preflight cannot help us). */
+.plane-account-menu {
+  width: 244px;
+  padding: 4px;
+  background: var(--background-color-layer-1, #fff);
+  border: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.24));
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(7, 17, 31, 0.16);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--text-primary);
+}
+.plane-account-menu__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px 5px;
+}
+.plane-account-menu__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+.plane-account-menu__tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.24));
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-tertiary);
+}
+/* Theme: Light | Dark segmented, the active mode tinted. */
+.plane-account-menu__theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 8px 6px;
+}
+.plane-account-menu__theme-label {
+  font-size: var(--text-2xs, var(--text-xs));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+}
+.plane-account-menu__segmented {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border-subtle, rgba(128, 128, 128, 0.24));
+  border-radius: 6px;
+  background: var(--color-surface-2, rgba(0, 0, 0, 0.04));
+}
+.plane-account-menu__segmented button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: all var(--motion-duration-150) var(--motion-ease-default);
+  white-space: nowrap;
+  flex: 1;
+}
+.plane-account-menu__segmented button:not(.is-on):hover {
+  color: var(--color-text);
+  background: var(--color-surface, rgba(255, 255, 255, 0.5));
+}
+.plane-account-menu__segmented button.is-on {
+  background: var(--color-surface, #fff);
+  color: var(--color-text);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.plane-account-menu__divider {
+  height: 1px;
+  background: var(--border-subtle, rgba(128, 128, 128, 0.16));
+  margin: 4px 0;
+}
+.plane-account-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 8px;
+  background: none;
+  border: none;
+  border-radius: 4px;
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--plane-ease);
+  text-align: left;
+}
+.plane-account-menu > button:hover {
+  background: var(--background-color-layer-2, rgba(128, 128, 128, 0.12));
+}
+.plane-account-menu > button.plane-account-menu__signout {
+  color: var(--color-danger, #ef4444);
+}
+.plane-account-menu > button.plane-account-menu__signout:hover {
+  background: var(--color-danger-subtle, rgba(239, 68, 68, 0.08));
+}
+
+/* Plane shell: settings sections live in the app sidebar — hide the page's
+   duplicate settings-sidebar so Back + section links are the only nav. */
+
+/* Mobile menu trigger and app bar (hidden on desktop) */
+.plane-mobile-menu {
+  display: none;
+}
+.plane-mobile-header {
+  display: none;
+}
+.plane-sidebar__close-mobile {
+  display: none;
+}
+
+/* Main column: inset Linear/Plane card with wraparound look */
+.plane-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /* Flat canvas: no border, radius, or shadow. The old inset-panel frame
+     read as a stray white border around every page. */
+  background: var(--linear-panel);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+/* Content scrolls inside the inset panel — high density, zero unnecessary scroll */
+.plane-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Reserve the scrollbar always: when a short problem swaps to a tall one
+     (review Random button), the scrollbar appearing used to shift every
+     element ~15px left, and the user's mouse fell off the button. */
+  scrollbar-gutter: stable;
+  /* Compact inset: fits full viewport heights without forcing vertical scroll */
+  padding: 12px clamp(16px, 2.2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  /* The wash lives here (not .plane-main): this layer paints opaque over the
+     panel, so a wash on the panel would be invisible. background-attachment
+     keeps the glow pinned while content scrolls beneath it. */
+  background: var(--plane-wash, none), var(--linear-panel);
+  background-attachment: fixed, scroll;
+  /* Shell main container is rock-solid and stable.
+     Individual components animate in gracefully by visual hierarchy. */
+}
+
+@media (max-width: 768px) {
+  .plane-content {
+    padding: 8px 12px;
+  }
+}
+
+/* Three-pane / full-bleed routes — no inset padding (mobile keeps hamburger clearance) */
+.plane-content--flush {
+  padding: 0;
+}
+
+.plane-content-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+/* ── Utility icon buttons (bell · theme · settings) ───────────────────── */
+.plane-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: none !important;
+  border-radius: 4px !important;
+  background: transparent;
+  color: var(--sidebar-text);
+  cursor: pointer;
+  transition:
+    background var(--plane-ease),
+    color var(--plane-ease);
+}
+.plane-icon-btn:hover {
+  background: var(
+    --background-color-layer-2-hover,
+    rgba(128, 128, 128, 0.12)
+  ) !important;
+  color: var(--text-primary);
+  border: none !important;
+  box-shadow: none;
+  border-radius: 4px !important;
+}
+.plane-icon-btn:focus-visible {
+  outline: 2px solid var(--background-color-accent-primary);
+  outline-offset: -2px;
+  border-radius: 4px !important;
+}
+.plane-sidebar__collapse:hover,
+.plane-sidebar__logo-btn:hover {
+  border: none !important;
+  box-shadow: none;
+}
+
+/* Account chip: the vendored Plane preflight zeroes border and padding on
+   every shell element, so re-assert the shape here. */
+
+/* Avatar chip in the sidebar (profile icon + any other 22px chip) */
+.plane-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--background-color-accent-primary);
+  color: #ffffff;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* Nav groups stack their links tightly under the section label */
+.plane-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding-bottom: 2px;
+}
+
+/* ── Notification bell + flyout (opens upward inside the sidebar) ──────── */
+.plane-mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 25;
+}
+.plane-mobile-only {
+  display: none !important;
+}
+
+/* ── Data table (36px rows, hairlines — Linear density) ────────────────── */
+.plane-table-wrap {
+  width: 100%;
+  border: 1px solid var(--linear-border, var(--border-subtle));
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--linear-panel, var(--background-color-layer-1));
+}
+.plane-table-wrap--hairline,
+.plane-table-wrap.plane-table-wrap--hairline,
+.plane-table-wrap--empty,
+.plane-table-wrap.plane-table-wrap--empty {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible;
+}
+.plane-data-table {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.plane-data-table .plane-row--head {
+  border-bottom: 1px solid var(--linear-border, var(--border-subtle));
+  background: transparent;
+}
+.plane-head-cell {
+  min-height: 36px;
+  font-size: var(--text-2xs);
+  font-weight: 500;
+  color: var(--text-tertiary);
+  text-align: left;
+  letter-spacing: 0.01em;
+}
+.plane-row {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--linear-border, var(--border-subtle));
+  transition: background var(--plane-ease);
+}
+.plane-row:last-child {
+  border-bottom: none;
+}
+.plane-row.clickable {
+  cursor: pointer;
+}
+.plane-row.clickable:hover {
+  background: var(--background-color-layer-2-hover, rgba(128, 128, 128, 0.06));
+}
+.plane-row.clickable:focus-visible {
+  outline: 2px solid var(--background-color-accent-primary);
+  outline-offset: -2px;
+}
+/* Open row keeps a quiet tint so the detail below it reads as attached. */
+/* Unread marker on a sidebar item (the Inbox row). Sits at the end of the
+   row when expanded, and as a corner dot on the icon when collapsed. */
+.plane-nav-link__unread {
+  margin-left: auto;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--background-color-accent-primary, var(--color-accent));
+  flex-shrink: 0;
+}
+
+.plane-nav-link.collapsed .plane-nav-link__unread {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  margin-left: 0;
+}
+
+.plane-row.is-expanded {
+  background: var(--background-color-layer-2-hover, rgba(128, 128, 128, 0.06));
+  border-bottom-color: transparent;
+}
+/* Inline detail under an opened row (PlaneDataTable renderRowDetail). */
+.plane-row-detail {
+  border-bottom: 1px solid var(--linear-border, var(--border-subtle));
+  background: var(--background-color-layer-2, transparent);
+  padding: var(--space-3) 0.625rem;
+}
+.plane-cell {
+  padding: 0.375rem 0.625rem;
+  font-size: var(--text-xs);
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Tab row (Linear's filter pills) ─────────────────────────────────────
+   The surface header treatment Linear uses on Issues, Projects and Reviews: a
+   row of 24px pills where the active one carries a soft fill and a hairline.
+
+   This is one primitive standing in for what had become four ad-hoc strips for
+   the same control (.library-tabs, the Inventory metric chips, .ws-tabs,
+   .op-tabs — the first two drifted to different heights and radii for
+   identical intent).
+
+   Two things it has to defend against, both from the shell's `button` reset:
+   `border-radius: 4px !important`, and `font: inherit` — which restores
+   line-height and made the pill 26.4px before the height was pinned. Hence the
+   `.plane-shell`-scoped selectors (0,2,0), the explicit height, and the
+   explicit line-height. Radius is 6px rather than Linear's 8px because this
+   shell caps every corner at 6px, and 6 is inside the ±6px band the parity
+   harness treats as a match. */
+.plane-tabrow {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  /* One line, always. Below roughly 600px five pills cannot fit, so the row
+     scrolls sideways rather than wrapping a label onto a second line — a tab
+     that wraps stops reading as a tab. */
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.plane-tabrow::-webkit-scrollbar {
+  display: none;
+}
+.plane-tab__label {
+  white-space: nowrap;
+}
+.plane-tab__count {
+  color: var(--text-tertiary, var(--color-text-muted));
+  font-size: var(--text-xs);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.plane-header-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text-muted, var(--text-tertiary));
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.plane-header-btn:hover {
+  color: var(--color-text);
+  background: var(--color-surface-offset, rgba(128, 128, 128, 0.08));
+  border-color: var(--linear-border, var(--border-subtle));
+}
+.plane-link {
+  color: var(--text-primary);
+  font-weight: 500;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  font-size: var(--text-xs);
+}
+.plane-link:hover {
+  text-decoration: underline;
+}
+.plane-snippet {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: inline-block;
+  max-width: 420px;
+  vertical-align: bottom;
+}
+.plane-topics {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.plane-num {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+.plane-muted {
+  color: var(--text-tertiary);
+  font-size: var(--text-xs);
+}
+/* Flat content sections (no cards inside the app) */
+.plane-flat-section {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
+  border-left: none;
+  border-right: none;
+  padding: var(--space-3) 0;
+}
+
+/* Legible inputs on both themes.
+   Plane preflight (`.plane-shell * { padding:0; border:0 }`) wins over the
+   single-class `.input-base` rules in index.css — restore padding + stroke
+   here with `.plane-shell` specificity so forms are actually usable. */
+
+/* ── Mobile ────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .plane-main {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .plane-mobile-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    min-height: 48px;
+    padding: 0 10px;
+    background: var(--linear-panel, #ffffff);
+    border-bottom: 1px solid var(--linear-border, rgba(0, 0, 0, 0.08));
+    flex-shrink: 0;
+    z-index: 30;
+  }
+  .plane-mobile-header__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    min-height: 38px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    cursor: pointer;
+    padding: 0;
+  }
+  .plane-mobile-header__btn:active {
+    background: rgba(0, 0, 0, 0.06);
+  }
+  .plane-mobile-header__brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text-primary);
+    max-width: 50vw;
+    overflow: hidden;
+  }
+  .plane-mobile-header__logo {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .plane-mobile-header__title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .plane-mobile-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .plane-mobile-header__chat-btn {
+    position: relative;
+  }
+  .plane-mobile-header__chat-btn.active {
+    color: var(--color-accent, #2774ae);
+    background: rgba(39, 116, 174, 0.1);
+  }
+  .plane-mobile-header__online-dot {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 1px solid var(--linear-panel, #ffffff);
+  }
+  .plane-mobile-header__unread-badge {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background: var(--color-accent, #2774ae);
+    color: #ffffff;
+    font-size: 0.625rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+  }
+  .plane-mobile-menu {
+    display: inline-flex;
+    position: static;
+    top: auto;
+    left: auto;
+    width: 38px;
+    height: 38px;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .plane-sidebar__close-mobile {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--sidebar-text);
+    cursor: pointer;
+    padding: 0;
+  }
+  .plane-sidebar__close-mobile:active {
+    background: rgba(255, 255, 255, 0.12);
+  }
+  /* 44px touch targets for every icon-only control on phone */
+  .plane-icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .plane-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(280px, 84vw) !important;
+    transform: translateX(-100%);
+    transition: transform var(--motion-slow) var(--ease-drawer);
+    background: var(--linear-sidebar);
+    z-index: 60;
+    box-shadow: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .plane-sidebar.sidebar--mobile-open {
+    transform: translateX(0);
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.4);
+  }
+  /* Resize affordance is desktop-only; the drawer width is viewport-bound */
+  .plane-sidebar__resize-handle {
+    display: none;
+  }
+  .plane-search-field span,
+  .plane-search-field kbd {
+    display: none;
+  }
+  .plane-search-field {
+    max-width: none;
+    justify-content: center;
+  }
+  .plane-content {
+    padding: 16px 14px 24px;
+    scrollbar-gutter: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .plane-content--flush {
+    padding: 0;
+    scrollbar-gutter: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* The collapsed (icon-only) state is a desktop preference persisted via
+     cookie; on touch there are no tooltips, so the drawer always shows
+     labels. AppShell forces expanded rendering while the drawer is open;
+     this rule is a backstop for any residual collapsed markup. */
+  .plane-sidebar.collapsed .plane-nav-link__label {
+    display: inline !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plane-sidebar,
+  .plane-sidebar__logo-btn svg,
+  .plane-sidebar__resize-handle::after,
+  .plane-create-btn,
+  .plane-nav-link,
+  .plane-sidebar__profile,
+  .plane-sidebar__search,
+  .plane-account-chip,
+  .plane-icon-btn,
+  .plane-row,
+  .plane-tab,
+  .plane-content-inner {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .plane-create-btn:active,
+  .plane-sidebar.sidebar--mobile-open {
+    transform: none !important;
+  }
+}

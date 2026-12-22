@@ -1,0 +1,480 @@
+/*
+  LatexEditor — CodeMirror surface.
+
+  Values come from the Ledger token layer where it exists and fall back to the
+  current tokens so this component works before the V2 palette lands. No raw
+  hex outside this block, and every pair is defined for both themes.
+*/
+
+.latex-editor {
+  --le-text: var(--t1, var(--color-text, #0b1220));
+  --le-caret: var(--accent, var(--color-accent, #2563c9));
+  --le-gutter: var(--t4, var(--color-text-muted, #6c7a8d));
+  --le-active-line: rgba(0, 0, 0, 0.06);
+  --le-selection: color-mix(in srgb, var(--accent, var(--color-accent, #2563c9)) 22%, transparent);
+  --le-match-bg: color-mix(in srgb, var(--accent, var(--color-accent, #2563c9)) 14%, transparent);
+  --le-match-border: color-mix(in srgb, var(--accent, var(--color-accent, #2563c9)) 45%, transparent);
+  --le-placeholder: var(--t4, var(--color-text-muted, #6c7a8d));
+  --le-tooltip-bg: var(--panel, var(--color-surface, #ffffff));
+  --le-tooltip-border: var(--line, var(--color-border, #e4e8ee));
+  --le-panel-bg: var(--panel, var(--color-surface, #ffffff));
+  --le-completion-selected: color-mix(
+    in srgb,
+    var(--accent, var(--color-accent, #2563c9)) 16%,
+    var(--le-tooltip-bg)
+  );
+  --le-comment: #4e5666;
+  --le-keyword: #004b75;
+  --le-string: #1e7045;
+  --le-number: #824f0c;
+  --le-variable: var(--t1, #0b1220);
+  --le-operator: var(--t2, #3b404a);
+  --le-bracket: var(--t2, #3b404a);
+  --le-meta: var(--t2, #3b404a);
+  --le-invalid: #d4554f;
+
+  position: relative;
+  width: 100%;
+  display: flex;
+  overflow: hidden;
+  font-family: var(--mono, var(--font-mono, 'Geist Mono', monospace));
+  font-size: var(--code-font-size, 13px);
+  background: var(--code-bg, transparent);
+}
+
+.latex-editor__host {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+.latex-editor__host > .cm-editor {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.latex-editor .cm-editor {
+  background: transparent;
+}
+
+.latex-editor .cm-content {
+  color: var(--le-text) !important;
+}
+
+/* The app-level :focus-visible ring lands on CodeMirror's inner contenteditable
+   and clips into a single vertical stripe. The caret and active line already
+   show focus; the editor itself owns any container-level focus ring. */
+.latex-editor .cm-content:focus,
+.latex-editor .cm-content:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Every v2 editor container owns the accent focus ring. Keeping this here
+   covers Write, Review, Drafts, Fix, ExamEditor and Testsolve together. */
+.v2-app .latex-editor:focus-within {
+  border-color: var(--accent);
+  box-shadow: var(--accent-ring);
+}
+
+.latex-editor .cm-line {
+  color: var(--le-text) !important;
+}
+
+.latex-editor .cm-gutters {
+  color: var(--le-gutter) !important;
+}
+
+/* The active-row wash stays inside the content column. The line-number rail
+   keeps its own continuous tone, so the active digit is not boxed. */
+
+/* Inline problem actions. These are real buttons in a CodeMirror widget, so
+   they do not become part of the document or move the token's range. */
+.cm-problem-token-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.cm-problem-token-actions button {
+  height: 18px;
+  padding: 0 6px;
+  border: var(--hairline, 1px) solid var(--line, #d8dee8);
+  border-radius: 5px;
+  background: var(--raised, #fff);
+  color: var(--t2, #3b404a);
+  font: inherit;
+  font-size: 10px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.cm-problem-token-actions button:hover {
+  background: var(--hover, rgba(0, 0, 0, 0.06));
+  color: var(--t1, #0b1220);
+}
+
+.cm-problem-token-actions__delete:hover {
+  border-color: var(--bad, #b42318);
+  color: var(--bad, #b42318);
+}
+
+.cm-problem-token-missing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: var(--bad-surface, rgba(239, 68, 68, 0.12));
+  color: var(--bad, #dc2626);
+  border: 1px solid var(--bad-border, rgba(239, 68, 68, 0.35));
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.02em;
+}
+
+.cm-problem-token-warn {
+  display: inline-flex;
+  align-items: center;
+  color: var(--amber, #f59e0b);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.latex-editor .cm-scroller::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.latex-editor .cm-scroller::-webkit-scrollbar-thumb {
+  background: color-mix(
+    in srgb,
+    var(--code-fg, var(--color-text, #0b1220)) 16%,
+    transparent
+  );
+  border-radius: 999px;
+}
+.latex-editor .cm-scroller::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Completion info: the command signature over a plain-language argument note. */
+.cm-latex-info {
+  max-width: 320px;
+  padding: 2px 2px 0;
+}
+
+.cm-latex-info code {
+  display: block;
+  margin-bottom: 5px;
+  font-family: var(--mono, var(--font-mono, 'Geist Mono', monospace));
+  font-size: 12px;
+  color: var(--le-keyword);
+}
+
+.cm-latex-info p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--le-text);
+}
+
+.cm-tooltip-autocomplete .cm-completionInfo {
+  max-width: 340px;
+}
+
+/* Command menu: a compact, caret-anchored list. Rows show the argument shape
+   on the left and the command category on the right, as in the reference. */
+/* CodeMirror injects its own .cm-tooltip.cm-tooltip-autocomplete > ul theme at
+   runtime, after this stylesheet, with the same specificity as a two-class
+   selector. Keeping .cm-tooltip here lets these dimensions beat that theme;
+   otherwise the menu stays at its 10em default (about eight rows) and clips
+   the rest of the catalogue with almost nothing to scroll. */
+.latex-editor .cm-tooltip.cm-tooltip-autocomplete {
+  min-width: min(300px, calc(100vw - 24px));
+  max-width: min(440px, calc(100vw - 24px));
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.latex-editor .cm-tooltip.cm-tooltip-autocomplete > ul {
+  /* Fill the tooltip when CodeMirror constrains it near the viewport edge,
+     and let the list scroll inside that height instead of overflowing it. */
+  box-sizing: border-box;
+  height: 100%;
+  max-height: min(340px, 46vh);
+  padding: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--mono, var(--font-mono, 'Geist Mono', monospace));
+  font-size: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--le-text) 22%, transparent) transparent;
+}
+
+.latex-editor .cm-tooltip.cm-tooltip-autocomplete > ul::-webkit-scrollbar {
+  width: 8px;
+}
+
+.latex-editor .cm-tooltip.cm-tooltip-autocomplete > ul::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--le-text) 22%, transparent);
+  border-radius: 999px;
+}
+
+.latex-editor .cm-tooltip.cm-tooltip-autocomplete > ul::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.latex-editor .cm-tooltip-autocomplete > ul > li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  line-height: 1.45;
+}
+
+.latex-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--le-completion-selected) !important;
+  color: var(--le-text) !important;
+}
+
+.latex-editor .cm-completionLabel {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.latex-editor .cm-completionDetail {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--le-gutter);
+  font-family: var(--mono, var(--font-mono, 'Geist Mono', monospace));
+  font-size: 9.5px;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.latex-editor .cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail {
+  color: color-mix(in srgb, var(--le-text) 58%, transparent);
+}
+
+.latex-editor .cm-completionMatchedText {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.latex-editor .cm-tooltip.cm-completionInfo {
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+:root[data-theme='light'] .latex-editor,
+:root[data-theme='reading'] .latex-editor,
+[data-theme='light'] .latex-editor,
+[data-theme='reading'] .latex-editor {
+  --le-text: #0f172a !important;
+  --le-caret: #003b5c !important;
+  --le-gutter: #64748b !important;
+  --le-active-line: rgba(0, 0, 0, 0.06) !important;
+  --le-comment: #475569 !important;
+  --le-keyword: #003b5c !important;
+  --le-string: #166534 !important;
+  --le-number: #9a3412 !important;
+  --le-variable: #0f172a !important;
+  --le-operator: #1e293b !important;
+  --le-bracket: #1e293b !important;
+  --le-meta: #1e293b !important;
+  --le-invalid: #b91c1c !important;
+}
+
+:root[data-theme='dark'] .latex-editor,
+[data-theme='dark'] .latex-editor,
+html.dark:not([data-theme='light']):not([data-theme='reading']) .latex-editor {
+  --le-active-line: rgba(255, 255, 255, 0.075) !important;
+  --le-comment: #8892a0;
+  --le-keyword: #64b5f6;
+  --le-string: #6fbf94;
+  --le-number: #d9a441;
+  --le-variable: #eceff3;
+  --le-operator: #b0bec5;
+  --le-bracket: #b0bec5;
+  --le-meta: #b0bec5;
+  --le-invalid: #ef5350;
+}
+
+/* A user-chosen code palette owns the code surface as well as its tokens.
+   "Match interface" removes data-code-theme, so the rules above keep the
+   default theme-aware palette and no editor is half-repainted. */
+:root[data-code-theme] .latex-editor,
+[data-code-theme] .latex-editor {
+  --le-text: var(--code-fg) !important;
+  --le-caret: var(--code-caret) !important;
+  --le-gutter: var(--code-gutter) !important;
+  --le-active-line: color-mix(in srgb, var(--code-fg) 6%, transparent) !important;
+  --le-selection: color-mix(in srgb, var(--code-caret) 26%, transparent) !important;
+  --le-match-bg: color-mix(in srgb, var(--code-keyword) 16%, transparent) !important;
+  --le-match-border: color-mix(in srgb, var(--code-keyword) 52%, transparent) !important;
+  --le-placeholder: var(--code-gutter) !important;
+  --le-tooltip-bg: var(--code-bg) !important;
+  --le-tooltip-border: var(--code-border) !important;
+  --le-panel-bg: var(--code-bg) !important;
+  --le-comment: var(--code-comment) !important;
+  --le-keyword: var(--code-keyword) !important;
+  --le-string: var(--code-string) !important;
+  --le-number: var(--code-number) !important;
+  --le-variable: var(--code-fg) !important;
+  --le-operator: var(--code-operator) !important;
+  --le-bracket: var(--code-bracket) !important;
+  --le-meta: var(--code-meta) !important;
+  --le-invalid: var(--code-invalid) !important;
+  background: var(--code-bg) !important;
+}
+
+/* ── Find / replace ──────────────────────────────────────────────────────
+   CodeMirror's own search panel ships unthemed: mono type at the page's
+   default ink, buttons carrying a native gradient, and a browser focus ring,
+   so on the dark canvas the labels washed out and the field's ring came back
+   orange. Everything below is bound to the --le-* tokens at the top of this
+   file, which flip with the theme and with a user-chosen code palette. */
+.latex-editor .cm-panels {
+  position: relative;
+  z-index: 6;
+  background: var(--le-panel-bg);
+  color: var(--le-text);
+}
+
+.latex-editor .cm-panels-top {
+  border-bottom: var(--hairline, 1px) solid var(--le-tooltip-border);
+}
+
+.latex-editor .cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--le-panel-bg);
+  border: 0;
+  box-shadow: var(--edge-shadow, 0 6px 18px rgba(0, 0, 0, 0.12));
+  font-family: var(--font, system-ui, sans-serif);
+  font-size: 12px;
+  color: var(--le-text);
+}
+
+/* The panel writes its replace row after a <br>; inside a flex row that break
+   collapses, so give it a whole line of its own. */
+.latex-editor .cm-panel.cm-search br {
+  flex-basis: 100%;
+  height: 0;
+  margin: 0;
+}
+
+.latex-editor .cm-panel.cm-search .cm-textfield {
+  flex: 1 1 150px;
+  min-width: 120px;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: var(--hairline, 1px) solid var(--le-tooltip-border);
+  border-radius: 6px;
+  background: var(--raised, var(--le-panel-bg));
+  color: var(--le-text);
+  font: inherit;
+  font-size: 12px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.latex-editor .cm-panel.cm-search .cm-textfield::placeholder {
+  color: var(--le-placeholder);
+  opacity: 1;
+}
+
+.latex-editor .cm-panel.cm-search .cm-textfield:focus {
+  border-color: var(--le-caret);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--le-caret) 30%, transparent);
+}
+
+.latex-editor .cm-panel.cm-search button,
+.latex-editor .cm-panel.cm-search .cm-button {
+  height: 26px;
+  margin: 0;
+  padding: 0 9px;
+  border: var(--hairline, 1px) solid var(--le-tooltip-border);
+  border-radius: 6px;
+  background: var(--raised, var(--le-panel-bg));
+  background-image: none;
+  color: var(--le-text);
+  font: inherit;
+  font-size: 11.5px;
+  box-sizing: border-box;
+  cursor: pointer;
+}
+
+.latex-editor .cm-panel.cm-search button:hover,
+.latex-editor .cm-panel.cm-search .cm-button:hover {
+  border-color: var(--le-caret);
+  background: var(--hover, rgba(0, 0, 0, 0.06));
+}
+
+.latex-editor .cm-panel.cm-search button:focus-visible,
+.latex-editor .cm-panel.cm-search .cm-button:focus-visible {
+  outline: 2px solid var(--le-caret);
+  outline-offset: 1px;
+}
+
+/* Close floats over the field's top-right corner by default; inline in the
+   row it becomes a normal button with a real 26px target. */
+.latex-editor .cm-panel.cm-search [name='close'] {
+  position: static;
+  padding: 0 7px;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.latex-editor .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  color: var(--le-gutter);
+  font: inherit;
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.latex-editor .cm-panel.cm-search label input[type='checkbox'] {
+  margin: 0;
+  accent-color: var(--le-caret);
+}
+
+/* Matches. CodeMirror's defaults are a yellow wash and a green selection
+   wash; both fight the blue accent and read as a warning on paper. */
+.latex-editor .cm-searchMatch {
+  background: var(--le-match-bg);
+  outline: 1px solid var(--le-match-border);
+  border-radius: 2px;
+}
+
+.latex-editor .cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--le-caret) 34%, transparent);
+  outline-color: var(--le-caret);
+}
+
+.latex-editor .cm-selectionMatch {
+  background: color-mix(in srgb, var(--le-caret) 16%, transparent);
+}

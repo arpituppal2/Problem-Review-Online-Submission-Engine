@@ -1,0 +1,359 @@
+/* ===============================================================
+   PROSE ANIMATION SYSTEM
+   Consumes duration/easing tokens from tokens.css only.
+   GPU: transform + opacity. Reduced motion: instant state.
+   =============================================================== */
+
+/* ── Reveal system (public / landing) ─────────────────────────────
+   Restrained travel (8–14px, never more) and an expo-out settle: content
+   fades into place instead of springing past it. */
+
+/* ── Page-load orchestration (landing hero sequence) ──────────── */
+
+/* ── Shell inset panel: stable frame, component-level entrance ───── */
+/* Route enter: SurfaceFrame keys on pathname. The outer shell container
+   remains rock-solid without whole-window translation. Individual components
+   enter in a staggered visual hierarchy. */
+
+@keyframes page-cascade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.cascade-stagger-2 {
+  animation: component-enter var(--motion-entrance) var(--ease-premium) both;
+  animation-delay: var(--motion-duration-50);
+}
+
+@keyframes component-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Tier 1: Primary page headers & top-level titles (Delay: 0ms) */
+
+/* Tier 2: Alerts, status banners, metric summaries, and action/tab toolbars (Delay: 70ms) */
+
+/* Tier 3: Primary content containers, work queues, data tables, and editors (Delay: 140ms) */
+.cockpit-section--review-others,
+.cockpit-queues,
+.inventory-panel,
+.inventory-search-panel,
+.plane-table,
+.plane-table-container,
+.plane-table-wrap,
+.exams-page > [data-onboard="sets-list"],
+.exam-grid,
+.exam-list,
+.library-grid,
+.library-list,
+.write-grid,
+.write-workspace,
+.discussion-thread-view,
+.admin-section,
+.surface-card,
+.dashboard-work-card {
+  animation: component-enter var(--motion-entrance) var(--ease-premium) both;
+  animation-delay: calc(var(--motion-stagger) * 2);
+}
+
+/* Tier 4: Secondary sidebars, side panels, and supplementary activity feeds (Delay: 210ms) */
+
+/* ── Modal fade + scale (command-palette / overlay pattern) ───── */
+@keyframes modal-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modal-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modal-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes modal-panel-out {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.modal-overlay {
+  animation: modal-backdrop-in var(--motion-slow) var(--ease-out);
+}
+
+.modal-overlay > * {
+  animation: modal-panel-in var(--motion-slow) var(--ease-out-expo);
+  transform-origin: center;
+}
+
+.modal-overlay.is-closing {
+  animation: modal-backdrop-out var(--motion-duration-160) var(--ease-out)
+    forwards !important;
+}
+
+.modal-overlay.is-closing > * {
+  animation: modal-panel-out var(--motion-duration-160) var(--ease-out-expo)
+    forwards !important;
+}
+
+/* ── Mathematical KaTeX ink settle ───────────────────────────── */
+@keyframes katex-ink-settle {
+  from {
+    opacity: 0.88;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.katex-render-root {
+  animation: katex-ink-settle var(--motion-duration-140) var(--ease-out);
+}
+
+/* ── Cookie toast slide-up ────────────────────────────────────── */
+@keyframes toast-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.cookie-toast {
+  animation: toast-slide-in var(--motion-slow) var(--ease-out-expo);
+}
+
+/* ── Flyout pop (shell menus) ─────────────────────────────────── */
+@keyframes plane-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* plane-pop was defined but never consumed — every shell menu popped in
+   instantly. Wire it to the flyouts: menus answer in under 300ms. */
+
+/* ── Panel enter: tab content swaps ───────────────────────────── */
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tab panels remount on switch, so the animation replays per tab. */
+
+/* ── List stagger: rows cascade in on mount ───────────────────── */
+
+/* ── Micro-interactions: button press ─────────────────────────── */
+.btn,
+.btn-primary,
+.btn-filled,
+.btn-outline,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-cta,
+.landing-button {
+  transition:
+    transform var(--motion-instant) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    box-shadow var(--motion-fast) var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.btn:not(:disabled):active,
+.btn-primary:not(:disabled):active,
+.btn-filled:not(:disabled):active,
+.btn-outline:not(:disabled):active,
+.btn-secondary:not(:disabled):active,
+.landing-button:active {
+  transform: scale(0.98);
+}
+
+/* ── Card hover (workspace / public) ──────────────────────────── */
+
+/* ── Problem surface entrance (landing hero only) ─────────────── */
+
+@keyframes surface-settle {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Nav link underline ───────────────────────────────────────── */
+
+/* ── Impact underline grow (landing) ──────────────────────────── */
+
+/* ── Decrypt text ─────────────────────────────────────────────── */
+
+/* Width probe: reserves the longest phrase's width without showing the W-wall.
+   Must wrap inside narrow columns — an unbreakable W-run forces min-content
+   wider than its grid track and blows out the whole column. */
+
+/* ── ELO Surge & Dip Animations ─────────────────────────────────────── */
+@keyframes elo-surge {
+  0% {
+    transform: scale(0.92) translateY(2px);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  50% {
+    transform: scale(1.06) translateY(-1px);
+    box-shadow: 0 0 12px 2px rgba(16, 185, 129, 0.35);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes elo-dip {
+  0% {
+    transform: scale(0.92) translateY(-2px);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+  }
+  50% {
+    transform: scale(1.05) translateY(1px);
+    box-shadow: 0 0 12px 2px rgba(239, 68, 68, 0.35);
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
+}
+
+/* ── Reduced motion: kill everything ──────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-target,
+  .reveal-target--left,
+  .reveal-target--right,
+  .reveal-target--scale,
+  .page-load-target,
+  .plane-content-inner,
+  .page-header,
+  .plane-page-header,
+  .cockpit-header,
+  .inventory-header,
+  .exam-header,
+  .write-header,
+  .admin-header,
+  .library-header,
+  .hall-header,
+  .inbox-header,
+  .cockpit-trial-banner,
+  .ws-alert,
+  .cockpit-error,
+  .write-resume,
+  .dashboard-stats,
+  .cockpit-stat-cards,
+  .stats-grid,
+  .inventory-viewbar,
+  .exams-search,
+  .plane-tabrow,
+  .discussion-toolbar,
+  .library-toolbar,
+  .cockpit-section--review-others,
+  .cockpit-queues,
+  .inventory-panel,
+  .inventory-search-panel,
+  .plane-table,
+  .plane-table-container,
+  .plane-table-wrap,
+  .exams-page > [data-onboard="sets-list"],
+  .exam-grid,
+  .exam-list,
+  .library-grid,
+  .library-list,
+  .write-grid,
+  .write-workspace,
+  .discussion-thread-view,
+  .admin-section,
+  .surface-card,
+  .dashboard-work-card,
+  .cockpit-section--needs-review,
+  .cockpit-activity-panel,
+  .inventory-preview-pane,
+  .inventory-preview-sheet,
+  .discussion-sidebar,
+  .exam-sidebar,
+  .pane-layout__aside,
+  .select-pop,
+  .sidebar__notif-panel,
+  .cockpit-list > *,
+  .cockpit-cards-scroll > *,
+  .discussion-thread-view .discussion-post-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .problem-surface,
+  .toast,
+  .cookie-toast,
+  .modal-overlay,
+  .modal-overlay > * {
+    animation: none !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: var(--motion-duration-0-01) !important;
+    animation-duration: var(--motion-duration-0-01) !important;
+    animation-iteration-count: 1 !important;
+  }
+}

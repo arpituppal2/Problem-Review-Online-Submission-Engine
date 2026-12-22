@@ -1,0 +1,317 @@
+.v2-pdf-viewer {
+  --pdf-stage-bg: #202226;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background: var(--pdf-stage-bg);
+}
+
+.v2-pdf-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  flex: none;
+  padding: 0 10px;
+  border-bottom: var(--hairline) solid var(--line);
+  background: var(--panel);
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+
+.v2-pdf-toolbar__group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v2-pdf-toolbar__right {
+  margin-left: auto;
+}
+
+.v2-pdf-toolbar__fitGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 2px;
+}
+
+.v2-pdf-toolbar__fitLabel {
+  line-height: 1;
+}
+
+.v2-pdf-toolbar__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.v2-pdf-toolbar__button:hover:not(:disabled) {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-pdf-toolbar__button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.v2-pdf-toolbar__button:disabled {
+  color: var(--t4);
+  cursor: default;
+  opacity: 0.65;
+}
+
+.v2-pdf-toolbar__button.is-on {
+  background: var(--hover);
+  color: var(--accent);
+}
+
+/* The fit buttons carry text as well as an icon, so they opt out of the
+   28px icon-button width. Keep this after the base button rule. */
+.v2-pdf-toolbar__button.v2-pdf-toolbar__fitButton {
+  width: auto;
+  gap: 5px;
+  padding: 0 7px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.v2-pdf-toolbar__pageField input {
+  width: 38px;
+  height: 26px;
+  padding: 0 4px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 5px;
+  background: var(--raised);
+  color: var(--t1);
+  font: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.v2-pdf-toolbar__pageField input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.v2-pdf-toolbar__pageField input:disabled {
+  color: var(--t4);
+}
+
+.v2-pdf-toolbar__count {
+  padding: 0 4px 0 2px;
+  color: var(--t3);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v2-pdf-toolbar__zoom {
+  min-width: 42px;
+  color: var(--t2);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.v2-pdf-toolbar__divider {
+  width: var(--hairline);
+  height: 18px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.v2-pdf-toolbar__switch,
+.v2-exam-pane-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  flex: none;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--t1);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.v2-pdf-toolbar__switch:hover,
+.v2-exam-pane-switch:hover {
+  background: var(--hover);
+  border-color: var(--line-active, var(--t3));
+}
+
+.v2-pdf-toolbar__switch:focus-visible,
+.v2-exam-pane-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.v2-exam-pane-switch {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  margin-left: auto;
+  box-shadow: -8px 0 10px var(--panel-subtle, var(--panel));
+}
+
+.v2-pdf-viewer__scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: 24px;
+  background: var(--pdf-stage-bg);
+}
+
+.v2-pdf-viewer__document {
+  display: flex;
+  width: max-content;
+  min-width: 100%;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.v2-pdf-viewer__page {
+  position: relative;
+  width: max-content;
+  flex: none;
+  margin: 0 auto;
+  background: #fff;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 45%), 0 18px 44px rgb(0 0 0 / 32%);
+  line-height: 0;
+  animation: v2-pdf-page-in 180ms ease-out both;
+}
+
+@keyframes v2-pdf-page-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v2-pdf-viewer__page { animation: none; }
+}
+
+.v2-pdf-viewer__page canvas {
+  display: block;
+  background: #fff;
+}
+
+.v2-pdf-viewer__pageError {
+  position: absolute;
+  inset: 12px;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  border-radius: 6px;
+  background: rgb(32 34 38 / 92%);
+  color: #f2b8b8;
+  font-size: 11px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.v2-pdf-viewer__message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 240px;
+  height: 100%;
+  padding: 28px;
+  color: #b7bdc8;
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  text-align: center;
+}
+
+.v2-pdf-viewer__message b {
+  color: #f4f6f9;
+  font-size: 13px;
+}
+
+.v2-pdf-viewer__message .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  text-decoration: none;
+}
+
+.v2-pdf-viewer.is-night {
+  --pdf-stage-bg: #101115;
+}
+
+.v2-pdf-viewer.is-night .v2-pdf-viewer__scroll {
+  background: var(--pdf-stage-bg);
+}
+
+.v2-pdf-viewer.is-night .v2-pdf-viewer__page {
+  background: #121214;
+}
+
+.v2-pdf-viewer.is-night .v2-pdf-viewer__page canvas {
+  filter: invert(0.92) hue-rotate(180deg) brightness(1.05) contrast(0.95);
+  background: #121214;
+}
+
+/* The exam split can make the PDF pane much narrower than the browser. Use
+   the preview's container width so the fit labels leave before the toolbar
+   overflows, not just on phone-sized windows. */
+@container (max-width: 520px) {
+  .v2-pdf-toolbar__button.v2-pdf-toolbar__fitButton {
+    width: 28px;
+    padding: 0;
+  }
+  .v2-pdf-toolbar__fitLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .v2-pdf-toolbar__button.v2-pdf-toolbar__fitButton {
+    width: 28px;
+    padding: 0;
+  }
+  .v2-pdf-toolbar__fitLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .v2-pdf-toolbar {
+    height: auto;
+    min-height: 42px;
+    flex-wrap: wrap;
+    padding: 6px 8px;
+  }
+  .v2-pdf-viewer__scroll {
+    padding: 14px;
+  }
+  .v2-pdf-viewer__document {
+    gap: 16px;
+  }
+}

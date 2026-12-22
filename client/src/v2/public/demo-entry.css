@@ -1,0 +1,73 @@
+/* /demo — a plain screen while the sample workspace boots. */
+.demo-entry {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  background: var(--panel, #fff);
+  color: var(--t1, #17181b);
+  font-family: var(--font, system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.demo-entry__loading {
+  margin: 0;
+  font-size: 13px;
+  color: var(--t3, #6b7280);
+}
+
+.demo-entry__panel {
+  width: min(420px, 100%);
+  text-align: center;
+}
+
+.demo-entry__panel h1 {
+  margin: 0 0 8px;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 26px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+.demo-entry__panel p {
+  margin: 0 0 20px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--t2, #4b5563);
+}
+
+.demo-entry__actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.demo-entry__primary {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--ink, #003b5c);
+  color: var(--on-ink, #fff);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.demo-entry__link {
+  font-size: 13px;
+  color: var(--t2, #4b5563);
+  text-decoration: none;
+}
+
+.demo-entry__link:hover {
+  color: var(--t1, #17181b);
+  text-decoration: underline;
+}
+
+:where(.demo-entry__primary, .demo-entry__link):focus-visible {
+  outline: 2px solid var(--accent, #2774ae);
+  outline-offset: 2px;
+}

@@ -1,0 +1,21 @@
+/*
+ * Global motion contract (WS1).
+ *
+ * Durations/easings come from the intent tokens in tokens.css; this file only
+ * carries the reduced-motion override. It must be universal: a per-class
+ * opt-out would leave the next animation uncovered, which is the failure mode
+ * the motion gate checks for.
+ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--motion-duration-0-01) !important;
+    animation-delay: var(--motion-duration-0) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--motion-duration-0-01) !important;
+    transition-delay: var(--motion-duration-0) !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,153 @@
+/* ═══════════════════════════════════════════════════════════════
+   PROSE UI PRIMITIVES — Linear quiet density, hairline borders
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Button states ─────────────────────────────────────────── */
+.prose-btn {
+  position: relative;
+  box-sizing: border-box;
+  transition:
+    background
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    color
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    border-color
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    box-shadow
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    filter var(--motion-duration-140) var(--motion-ease-default);
+}
+
+.prose-btn:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.prose-btn:hover:not(:disabled) {
+  box-shadow: var(--shadow-xs);
+}
+
+.prose-btn:active:not(:disabled) {
+  filter: brightness(0.94);
+  transition-duration: var(--motion-duration-80) !important;
+}
+
+.prose-btn--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  box-shadow: var(--shadow-sm);
+}
+
+.prose-btn--primary:active:not(:disabled) {
+  background: var(--color-accent-active);
+  filter: brightness(0.92);
+}
+
+.prose-btn--secondary:hover:not(:disabled) {
+  background: var(--wash-hover, var(--color-surface-2));
+  border-color: var(--linear-border, var(--color-border));
+  box-shadow: var(--shadow-xs);
+}
+
+.prose-btn--secondary:active:not(:disabled) {
+  background: var(--wash-active, var(--color-surface-offset));
+}
+
+.prose-btn--quiet:hover:not(:disabled) {
+  background: var(--wash-hover, var(--color-surface-2));
+  color: var(--color-text);
+}
+
+.prose-btn--quiet:active:not(:disabled) {
+  background: var(--wash-active, var(--color-surface-offset));
+}
+
+.prose-btn--danger:hover:not(:disabled) {
+  filter: brightness(0.97);
+  box-shadow: var(--shadow-xs);
+}
+
+.prose-btn--danger:active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+/* Premium feedback on icon buttons and close actions (no springy shrink) */
+.prose-icon-btn,
+.toast__close,
+.cookie-toast__dismiss,
+.inventory-preview-sheet__close,
+.library-modal__close {
+  transition:
+    color
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    background
+      var(
+        --transition-ui,
+        var(--motion-duration-180) var(--motion-ease-default)
+      ),
+    filter var(--motion-duration-140) var(--motion-ease-default);
+}
+
+.prose-icon-btn:hover:not(:disabled),
+.toast__close:hover,
+.cookie-toast__dismiss:hover,
+.inventory-preview-sheet__close:hover,
+.library-modal__close:hover {
+  background: var(--wash-hover);
+  color: var(--color-text);
+}
+
+.prose-icon-btn:active:not(:disabled),
+.toast__close:active,
+.cookie-toast__dismiss:active,
+.inventory-preview-sheet__close:active,
+.library-modal__close:active {
+  background: var(--wash-active);
+  filter: brightness(0.93);
+  transition-duration: var(--motion-duration-80) !important;
+}
+
+/* ── Surface states ────────────────────────────────────────── */
+.prose-surface--interactive {
+  cursor: pointer;
+}
+
+.prose-surface--interactive:hover {
+  background: var(--color-surface-2);
+  border-color: var(--linear-border, var(--color-border));
+}
+
+/* ── DataTable & ListRow states ────────────────────────────── */
+.prose-table-row--clickable:hover td {
+  background: var(--color-surface-2);
+}
+
+.prose-list-row--clickable:hover {
+  background: var(--color-surface-2);
+}
+
+.prose-list-row--clickable:active {
+  background: var(--color-surface-offset);
+}
+
+/* ── Status Pill ───────────────────────────────────────────── */
+.prose-status-pill {
+  transition:
+    background var(--transition-ui),
+    color var(--transition-ui),
+    border-color var(--transition-ui);
+}

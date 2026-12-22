@@ -1,0 +1,36 @@
+.v2-user-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-skip-ink: auto;
+  border-bottom: none;
+  transition:
+    color var(--motion-duration-120) var(--motion-ease-exit),
+    text-decoration-color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-user-link:hover,
+.v2-user-link:focus-visible {
+  color: var(--t1);
+  text-decoration-color: var(--line-2);
+}
+
+/* Dynamically size the underline to match only the rendered glyphs of the name,
+   preventing empty alignment space in fixed-width columns (like the 92px
+   dashboard author column) from carrying an orphaned underline. */
+.v2-user-link__text {
+  display: inline;
+  text-decoration: inherit;
+  text-decoration-color: inherit;
+  text-decoration-thickness: inherit;
+  text-underline-offset: inherit;
+  text-decoration-skip-ink: inherit;
+}
+
+.v2-user-link:focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: 2px;
+  border-radius: 2px;
+}

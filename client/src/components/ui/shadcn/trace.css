@@ -1,0 +1,145 @@
+/* shadcn/ui Trace, adapted from Base Rhea to PROSE tokens. */
+.trace-line {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  color: var(--t3);
+  font-size: 14px;
+  line-height: 1.5;
+  transition: color 150ms ease;
+}
+
+.trace-line[data-status='error'] {
+  color: var(--bad);
+}
+
+.trace-line[data-status='pending'] {
+  opacity: 0.6;
+}
+
+.trace-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trace-description {
+  flex: none;
+  color: var(--t3);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+
+.trace-icon {
+  display: inline-flex;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.trace-icon svg {
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+}
+
+.trace-line > .trace-title ~ .trace-icon {
+  margin-left: -4px;
+}
+
+.trace-trigger,
+[data-slot='trace'] > a {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+}
+
+.trace-trigger:hover .trace-line:not([data-status='error']),
+[data-slot='trace'] > a:hover .trace-line:not([data-status='error']) {
+  color: var(--t1);
+}
+
+.trace-trigger:focus-visible,
+[data-slot='trace'] > a:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.trace-chevron {
+  color: var(--t3);
+  transition: transform 150ms ease;
+}
+
+.trace-trigger[aria-expanded='true'] .trace-chevron {
+  transform: rotate(90deg);
+}
+
+.trace-content-inner {
+  min-width: 0;
+  margin: 8px 0 4px 7px;
+  padding-right: 4px;
+  padding-left: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--line-2) 82%, transparent);
+  color: var(--t3);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+@keyframes trace-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.trace-line[data-status='running'] .trace-title {
+  background-image: linear-gradient(
+    90deg,
+    var(--t2) 0%,
+    var(--t2) 34%,
+    var(--t1) 50%,
+    var(--t2) 66%,
+    var(--t2) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: trace-shimmer 1.8s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-chevron {
+    transition: none;
+  }
+
+  .trace-line[data-status='running'] .trace-title {
+    background-image: none;
+    color: var(--t2);
+    -webkit-text-fill-color: var(--t2);
+    animation: none;
+  }
+}

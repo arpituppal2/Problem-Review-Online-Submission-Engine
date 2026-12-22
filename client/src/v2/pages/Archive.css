@@ -1,0 +1,724 @@
+/* Archive — tokens only */
+
+.v2-page--flush {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.v2-archive {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* The scope bar is one quiet surface: views on the left, search and the two
+   menus on the right. It matches Problem Inventory rather than reading as a
+   second page header. */
+.v2-archive-viewbar {
+  position: relative;
+  z-index: 5;
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-height: 52px;
+  margin: 12px 16px 0;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.v2-archive-scopes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.v2-archive-scopes::-webkit-scrollbar {
+  display: none;
+}
+
+.v2-archive-scope {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--raised);
+  color: var(--t2);
+  font: 500 var(--fs-meta) / 1 var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-120) var(--motion-ease-exit),
+    border-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-archive-scope:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-archive-scope.is-active {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--edge-line));
+  background: var(--selected);
+  color: var(--t1);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent), var(--edge-shadow);
+}
+
+.v2-archive-scope__count {
+  color: var(--t4);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-archive-scope.is-active .v2-archive-scope__count {
+  color: var(--accent);
+}
+
+.v2-archive-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.v2-archive-iconbtn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t2);
+  cursor: pointer;
+  transition:
+    background var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-archive-iconbtn:hover,
+.v2-archive-iconbtn.on {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-archive-iconbtn__dot {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+/* The Filter control opens one quiet popover surface. */
+.v2-archive-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 45;
+  width: 280px;
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: min(72vh, 460px);
+  overflow: auto;
+  padding: 6px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  color: var(--t1);
+  animation: v2-rise var(--d2) var(--ease) both;
+}
+
+.v2-archive-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 30px;
+  padding: 0 6px 4px;
+}
+
+.v2-archive-menu__head b {
+  color: var(--t1);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.v2-archive-menu__reset {
+  padding: 4px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t3);
+  font: 500 11px var(--font);
+  cursor: pointer;
+}
+
+.v2-archive-menu__reset:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-archive-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+}
+
+.v2-archive-field__label {
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.v2-archive-select {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--hover);
+  color: var(--t2);
+}
+
+.v2-archive-select select {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: 500 var(--fs-meta) var(--font);
+  cursor: pointer;
+  outline: none;
+}
+
+.v2-archive-activefilters {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-archive-filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  max-width: 240px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--t2);
+  font: 500 11px / 1 var(--font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.v2-archive-filterchip:hover {
+  border-color: var(--t3);
+  color: var(--t1);
+}
+
+.v2-archive-clearall {
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--t3);
+  font: 500 11px / 1 var(--font);
+  cursor: pointer;
+}
+
+.v2-archive-clearall:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+/* The table is a single rounded surface, like Inventory. It hugs its rows:
+   a short archive ends with the last row instead of drawing an empty panel to
+   the bottom of the window. It only shrinks and scrolls when the rows outgrow
+   the page. */
+.v2-archive-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 10px 16px 16px;
+  padding: 0 0 4px;
+  overflow: auto;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.v2-archive-row {
+  position: relative;
+  display: grid;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-bottom: var(--hairline) solid var(--line);
+  /* The action track is fixed: an auto track used to absorb leftover width and
+     show it as a blank strip before the restore button. Title and Reason share
+     that width proportionally, so the rows stay aligned and Reason can use the
+     room instead of ending in an ellipsis. */
+  grid-template-columns:
+    88px minmax(180px, var(--arc-title-w, 0.75fr))
+    minmax(var(--arc-reason-w, 300px), 1.25fr) 190px 104px 28px;
+  color: var(--t2);
+  cursor: default;
+}
+
+.v2-archive-row:last-child {
+  border-bottom: 0;
+}
+
+/* Row feedback is an inset surface, not a full-bleed band. The pseudo-element
+   keeps the five-column grid and its resize math intact. */
+.v2-archive-row::before {
+  content: '';
+  position: absolute;
+  inset: 3px 4px;
+  z-index: 0;
+  border-radius: 7px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.v2-archive-row > * {
+  position: relative;
+  z-index: 1;
+}
+
+.v2-archive-row:hover::before {
+  background: var(--hover);
+}
+
+.v2-archive-row.on::before,
+.v2-archive-row.on:hover::before {
+  background: var(--selected);
+}
+
+.v2-archive-row.head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 36px;
+  min-height: 36px;
+  border-bottom: var(--hairline) solid var(--line-2);
+  border-radius: 12px 12px 0 0;
+  background: var(--panel);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  cursor: default;
+}
+
+.v2-archive-row.head::before,
+.v2-archive-row.head:hover::before {
+  display: none;
+}
+
+.v2-archive-row.hof {
+  grid-template-columns: minmax(0, 1.5fr) 190px 190px 74px 108px;
+}
+
+.v2-archive-th {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+}
+
+.v2-archive-sort {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-archive-sort > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-archive-sort svg {
+  flex: none;
+  opacity: 0.35;
+}
+
+.v2-archive-sort:hover {
+  color: var(--t1);
+}
+
+.v2-archive-sort:hover svg {
+  opacity: 0.7;
+}
+
+.v2-archive-sort.is-active {
+  color: var(--t1);
+}
+
+.v2-archive-sort.is-active svg {
+  opacity: 1;
+}
+
+.v2-archive-sort:focus-visible {
+  outline: 1px solid var(--focus, var(--t1));
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* The handle sits in the grid gutter. It stays invisible until hover/focus so
+   the header remains a hairline, not a row of permanent bars. */
+.v2-archive-grip {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  bottom: -7px;
+  z-index: 2;
+  width: 15px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.v2-archive-grip::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  bottom: 7px;
+  left: 7px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--motion-duration-240);
+}
+
+.v2-archive-grip:hover::after,
+.v2-archive-grip:focus-visible::after {
+  background: var(--accent);
+}
+
+.v2-archive-grip:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 2px;
+}
+
+.v2-archive-code {
+  font-family: var(--mono);
+  font-size: var(--fs-meta);
+  color: var(--t3);
+  white-space: nowrap;
+}
+
+.v2-archive-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--t1);
+  font-size: 13px;
+}
+
+/* KaTeX roots can carry atomic display wrappers. Keep them in the title's
+   inline flow so the cell's text-overflow, not the formula box, decides where
+   a long statement ends and adds its ellipsis. */
+.v2-archive-title .katex-render-root {
+  display: inline;
+  vertical-align: baseline;
+}
+
+.v2-archive-title .katex-display,
+.v2-archive-title .latex-block {
+  display: inline !important;
+  margin: 0 !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+.v2-archive-title .katex-display > .katex {
+  display: inline !important;
+  text-align: left !important;
+  white-space: nowrap !important;
+}
+
+.v2-archive-stmt {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+}
+
+.v2-archive-stmt .v2-archive-title {
+  color: var(--t1);
+}
+
+.v2-archive-meta {
+  color: var(--t2);
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v2-archive-person {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.v2-archive-date {
+  font-variant-numeric: tabular-nums;
+}
+
+.v2-archive-row:not(.head) {
+  cursor: pointer;
+}
+
+a.v2-archive-title {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.v2-archive-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.v2-archive-author {
+  color: var(--t2);
+  text-decoration: none;
+}
+
+.v2-archive-author:hover {
+  color: var(--t1);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.v2-archive-rate {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--t1);
+  font-size: 13px;
+}
+
+.v2-archive-act {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.v2-archive-restore {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-120) var(--motion-ease-exit),
+    color var(--motion-duration-120) var(--motion-ease-exit);
+}
+
+.v2-archive-restore:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-archive-restore:focus-visible {
+  outline: 2px solid var(--focus, #2774ae);
+  outline-offset: -1px;
+}
+
+.v2-archive-mobileplace {
+  display: none;
+}
+
+.v2-archive-empty {
+  padding: 44px 20px;
+  text-align: center;
+  color: var(--t3);
+  font-size: 13px;
+}
+
+@media (max-width: 1100px) {
+  .v2-archive-row {
+    grid-template-columns:
+      78px minmax(180px, var(--arc-title-w, 1.2fr))
+      minmax(var(--arc-reason-w, 200px), 1fr) 160px 96px 28px;
+    gap: 10px;
+  }
+
+  .v2-archive-row.hof {
+    grid-template-columns: minmax(0, 1.4fr) 170px 160px 64px 96px;
+  }
+}
+
+@media (max-width: 900px) {
+  .v2-archive-viewbar {
+    margin: 10px 10px 0;
+    padding: 8px;
+  }
+
+  .v2-archive-scopes {
+    width: 100%;
+  }
+
+  .v2-archive-actions {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .v2-archive-list {
+    margin: 8px 10px 10px;
+    border-radius: 10px;
+  }
+
+  .v2-archive-row {
+    grid-template-columns: 68px minmax(0, 1fr) 112px;
+    gap: 10px;
+    min-height: 52px;
+  }
+
+  .v2-archive-row > :nth-child(4),
+  .v2-archive-row > :nth-child(5),
+  .v2-archive-row > :nth-child(6),
+  .v2-archive-row.head > :nth-child(4),
+  .v2-archive-row.head > :nth-child(5),
+  .v2-archive-row.head > :nth-child(6) {
+    display: none;
+  }
+
+  .v2-archive-row.hof {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    min-height: 86px;
+    padding: 13px 16px;
+  }
+
+  .v2-archive-row.hof > :not(:first-child) {
+    display: none;
+  }
+
+  .v2-archive-row.hof .v2-archive-stmt {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    row-gap: 5px;
+    align-items: baseline;
+  }
+
+  .v2-archive-row.hof .v2-archive-code {
+    font-size: 15px;
+  }
+
+  .v2-archive-row.hof .v2-archive-title {
+    font-size: 17px;
+    font-weight: 450;
+  }
+
+  .v2-archive-row.hof .v2-archive-mobileplace {
+    display: block;
+    grid-column: 1 / -1;
+    color: var(--t3);
+    font-size: 14px;
+  }
+
+  .v2-archive-grip {
+    display: none;
+  }
+
+  .v2-archive-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 600px) {
+  .v2-archive-viewbar {
+    border-radius: 10px;
+  }
+
+  .v2-archive-scope {
+    padding: 0 8px;
+  }
+
+  .v2-archive-actions {
+    gap: 2px;
+  }
+
+  .v2-archive-menu {
+    width: min(320px, calc(100vw - 28px));
+    max-height: 70vh;
+  }
+
+  .v2-archive-list {
+    border-radius: 10px;
+  }
+
+  .v2-archive-row.head {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .v2-archive-row.hof {
+    border-bottom: var(--hairline) solid var(--line);
+  }
+}

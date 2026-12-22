@@ -1,0 +1,23 @@
+/* The Stage chip is the tag chip: same 20px height, radius, inset and type,
+   because a stage is scanned the same way a tag is. Only the palette differs,
+   and it comes from STAGE_TAG_COLOR through the tag resolver. */
+
+.v2-stage-pill {
+  /* The column is sorted alphabetically, so the labels must not shift the
+     row geometry as stages change. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Archived is out of circulation, not a colour family: quiet grey, no hue. */
+.v2-stage-pill.is-neutral {
+  --tag-ink: var(--t3);
+  --tag-bg: var(--hover);
+  --tag-line: var(--edge-line);
+  --tag-swatch: var(--t4);
+}
+
+[data-theme="dark"] .v2-stage-pill.is-neutral {
+  background: var(--hover);
+  border-color: var(--edge-line);
+  color: var(--t3);
+}

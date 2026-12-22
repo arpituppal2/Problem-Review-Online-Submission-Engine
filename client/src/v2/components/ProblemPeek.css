@@ -1,0 +1,478 @@
+.v2-dialog.v2-peek {
+  /* A glance, not a page: six tenths of the desk in each direction, with a
+     floor that keeps the statement readable on a small laptop. */
+  width: min(60vw, 1180px);
+  height: min(60vh, 940px);
+  min-width: min(560px, calc(100vw - 32px));
+  min-height: min(380px, calc(100vh - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s6);
+}
+
+/* The shared scrim pads 24px. A sheet taller or wider than the padded content
+   box would start at that padding and overflow to the right/bottom, so the
+   peek scrim drops the padding at every width, including landscape phones. */
+.v2-scrim:has(> .v2-dialog.v2-peek) {
+  padding: 0;
+}
+
+.v2-peek .v2-dialog__title {
+  padding-right: 44px;
+}
+
+.v2-peek .v2-dialog__body {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  padding-right: 4px;
+  overflow-y: auto;
+}
+
+.v2-peek .v2-dialog__footer {
+  flex: none;
+  margin-top: var(--s4);
+}
+
+/* Preview actions follow the login screen's full-pill treatment. */
+.v2-peek .v2-dialog__footer .btn {
+  border-radius: 999px !important;
+}
+
+.v2-peek__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  color: var(--t3);
+  font-size: 11.5px;
+}
+
+.v2-peek__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+
+.v2-peek__statement {
+  color: var(--t1);
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.v2-peek__statement p {
+  margin: 0;
+}
+
+.v2-peek__note {
+  margin: 14px 0 0;
+  color: var(--t3);
+  font-size: 11.5px;
+}
+
+@media (max-width: 700px) {
+  .v2-dialog.v2-peek {
+    width: calc(100vw - 16px);
+    max-width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    padding: var(--s4);
+  }
+}
+
+@media (max-width: 640px) {
+  .v2-peek .v2-dialog__footer {
+    flex-wrap: wrap;
+  }
+}
+
+/* The sheet is already open while the problem loads, so the wait reads as a
+   state of the preview rather than as a dead click. */
+.v2-peek__loading {
+  margin: 0;
+  color: var(--t4);
+  font-size: 12px;
+}
+
+/* The preview's browsing layer: recent versions, comments and review notes.
+   It is deliberately separate from the full version-history view so the
+   initial sheet stays a glance rather than a diff reader. */
+.v2-peek-activity {
+  display: grid;
+  gap: 16px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: var(--hairline) solid var(--edge-line);
+}
+
+.v2-peek-section {
+  display: grid;
+  gap: 8px;
+}
+
+.v2-peek-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.v2-peek-section__head h3 {
+  margin: 0;
+  color: var(--t2);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.v2-peek-section__count {
+  color: var(--t4);
+  font-size: 10.5px;
+}
+
+.v2-peek-section__action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+}
+
+.v2-peek-section__action:hover {
+  text-decoration: underline;
+}
+
+.v2-peek-section__note {
+  margin: 0;
+  color: var(--t4);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.v2-peek-history-preview {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-peek-history-preview__row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 0;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t3);
+  font-size: 11.5px;
+}
+
+.v2-peek-history-preview__row:last-child {
+  border-bottom: 0;
+}
+
+.v2-peek-history-preview__version {
+  flex: none;
+  min-width: 24px;
+  color: var(--t2);
+  font-family: var(--mono, monospace);
+  font-size: 10.5px;
+}
+
+.v2-peek-history-preview__who {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--t2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-peek-history-preview__row time {
+  flex: none;
+  color: var(--t4);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.v2-peek-history-preview__current {
+  flex: none;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.v2-peek-comments,
+.v2-peek-comments__replies,
+.v2-peek-reviews {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.v2-peek-comments__replies {
+  margin-top: 7px;
+  padding-left: 12px;
+  border-left: var(--hairline) solid var(--edge-line);
+}
+
+.v2-peek-comment {
+  padding: 2px 0 8px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.v2-peek-comment:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.v2-peek-comment__head,
+.v2-peek-review__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.v2-peek-comment__name,
+.v2-peek-review__name {
+  color: var(--t1);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+
+.v2-peek-comment__head time,
+.v2-peek-review__head time {
+  color: var(--t4);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.v2-peek-comment__edited {
+  color: var(--t4);
+  font-size: 10px;
+  font-style: italic;
+}
+
+.v2-peek-comment__body,
+.v2-peek-review__body {
+  margin: 5px 0 0;
+  color: var(--t2);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.v2-peek-comment.is-deleted .v2-peek-comment__name {
+  color: var(--t4);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.v2-peek-review {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  background: var(--raised);
+}
+
+.v2-peek-review__status {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.12);
+  color: var(--t3);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.v2-peek-review__status.is-resolved {
+  background: rgba(34, 197, 94, 0.12);
+  color: #16a34a;
+}
+
+.v2-peek-review__status.is-endorsed {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.v2-peek-review__status.is-re-review {
+  background: rgba(245, 158, 11, 0.14);
+  color: #b45309;
+}
+
+.v2-peek-review__scores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.v2-peek-review__score {
+  padding: 2px 6px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 4px;
+  color: var(--t3);
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+.v2-peek-review__score b {
+  color: var(--t1);
+  font-weight: 600;
+}
+
+.v2-peek-review__reply {
+  padding: 6px 8px;
+  border-left: 2px solid var(--edge-line);
+  background: var(--accent-soft);
+}
+
+.v2-peek-review__reply span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--t3);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.v2-peek-review__reply p {
+  margin: 0;
+  color: var(--t2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .v2-peek-history-preview__row {
+    flex-wrap: wrap;
+  }
+
+  .v2-peek-history-preview__who {
+    flex-basis: calc(100% - 32px);
+  }
+
+  .v2-peek-comments__replies {
+    padding-left: 8px;
+  }
+}
+
+/* Version history inside the preview: versions first, then a diff that can
+   only ever show statement and metadata fields. */
+.v2-peek-history {
+  display: grid;
+  gap: 12px;
+}
+
+.v2-peek-history__versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.v2-peek-history__version {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t2);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.v2-peek-history__version.is-selected {
+  border-color: var(--accent);
+  color: var(--t1);
+}
+
+.v2-peek-history__version em,
+.v2-peek-history__version i {
+  color: var(--t4);
+  font-style: normal;
+}
+
+.v2-peek-history__diff {
+  display: grid;
+  gap: 10px;
+}
+
+.v2-peek-history__field h4 {
+  margin: 0 0 4px;
+  color: var(--t3);
+  font-size: 11px;
+  font-weight: 560;
+}
+
+.v2-peek-history__lines {
+  display: grid;
+  gap: 2px;
+  font-family: var(--mono, monospace);
+  font-size: 11.5px;
+}
+
+.v2-peek-history__line {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  color: var(--t2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.v2-peek-history__line span {
+  color: var(--t4);
+}
+
+.v2-peek-history__line.is-del {
+  color: var(--t4);
+  text-decoration: line-through;
+}
+
+.v2-peek-history__meta {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--t3);
+  font-size: 11.5px;
+}
+
+.v2-peek-history__meta b {
+  color: var(--t4);
+  font-weight: 500;
+}
+
+.v2-peek-history__note {
+  margin: 0;
+  color: var(--t4);
+  font-size: 11.5px;
+}

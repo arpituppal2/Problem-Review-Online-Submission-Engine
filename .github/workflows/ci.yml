@@ -1,0 +1,166 @@
+name: CI
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch: {}
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: checks (schema, routes, lint, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      RLS_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      JWT_SECRET: ci-test-jwt-secret
+      PROSE_FIELD_ENCRYPTION_KEY: ci-test-field-key
+      PROSE_EMAIL_INDEX_KEY: ci-test-index-key
+      PROSE_TOURNAMENT_CODE_KEY: ci-test-code-key
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prose_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            server/package-lock.json
+            client/package-lock.json
+
+      - name: Install root tooling
+        run: npm ci
+      - name: Install server
+        run: npm ci --prefix server
+      - name: Install client
+        run: npm ci --prefix client
+
+      # Match the production pre-deploy path: db push plus every RLS policy.
+      - name: Set up database (production path)
+        run: npm run db:setup --prefix server
+
+      - name: Prisma schema consistency
+        run: npm run check:schema
+
+      - name: Route manifest (surface tables, V2 desk routes, marketing parity)
+        run: npm run check:routes
+
+      - name: Lint changed files
+        run: node scripts/lint-changed.mjs
+        env:
+          LINT_BASE: origin/${{ github.base_ref || github.ref_name }}
+
+      - name: Client production build
+        run: npm --prefix client run build
+
+  client-tests:
+    name: client tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+
+      - name: Install root tooling
+        run: npm ci
+      - name: Install client
+        run: npm ci --prefix client
+
+      # The client suite includes real-browser motion and shell tests.
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium --with-deps
+
+      # Vitest defaults to half the available cores, which is one worker on a
+      # two-core runner. This job has the runner to itself, so use both cores.
+      - name: Client tests
+        run: cd client && npx vitest run --maxWorkers=2
+
+  server-tests:
+    name: server tests (${{ matrix.shard }}/2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      RLS_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/prose_test
+      # Test-only keys: DB-backed auth tests sign JWTs with this value, and the
+      # server must verify them with the same secret.
+      JWT_SECRET: ci-test-jwt-secret
+      PROSE_FIELD_ENCRYPTION_KEY: ci-test-field-key
+      PROSE_EMAIL_INDEX_KEY: ci-test-index-key
+      PROSE_TOURNAMENT_CODE_KEY: ci-test-code-key
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: prose_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: server/package-lock.json
+
+      - name: Install server
+        run: npm ci --prefix server
+
+      # Each shard gets its own Postgres service. Server files still run one at
+      # a time because fileParallelism is off and test cleanup deletes shared
+      # @test.dev fixtures, but the two shards run in parallel on two runners.
+      - name: Set up database (production path)
+        run: npm run db:setup --prefix server
+
+      - name: Server tests
+        run: cd server && npx vitest run --shard=${{ matrix.shard }}/2

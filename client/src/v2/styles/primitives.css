@@ -1,0 +1,275 @@
+.btn {
+  height: var(--btn-h);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  font-size: var(--fs-body);
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-duration-120) var(--ease),
+    border-color var(--motion-duration-120) var(--ease),
+    color var(--motion-duration-120) var(--ease),
+    transform var(--motion-duration-100) var(--ease);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--panel));
+}
+
+.btn.blue {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.blue:not(:disabled):hover {
+  background: color-mix(in srgb, var(--accent) 90%, var(--panel));
+}
+
+.btn.secondary {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.btn.secondary:not(:disabled):hover {
+  background: var(--hover);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ghost {
+  height: var(--btn-h);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--t3);
+  font-size: var(--fs-body);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-duration-120) var(--ease),
+    color var(--motion-duration-120) var(--ease);
+}
+
+.ghost:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.ghost:active:not(:disabled) {
+  background: var(--selected);
+}
+
+.ib {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r);
+  display: grid;
+  place-items: center;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  appearance: none;
+  transition:
+    background-color var(--motion-duration-120) var(--ease),
+    color var(--motion-duration-120) var(--ease);
+}
+
+.ib:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.ib:active:not(:disabled) {
+  background: var(--selected);
+}
+
+.ib.compose {
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.input,
+.v2-input {
+  height: var(--input-h);
+  width: 100%;
+  padding: 0 12px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--raised);
+  color: var(--t1);
+}
+
+.input::placeholder {
+  color: var(--t4);
+}
+
+.av {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--on-accent);
+  flex: none;
+  background: var(--accent);
+}
+
+.kbd {
+  font: 400 var(--fs-meta) / var(--lh-meta) var(--font);
+  color: var(--t4);
+}
+
+.stage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-meta);
+  color: var(--t2);
+}
+
+.stage .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--t4);
+}
+
+.stage .dot.ok {
+  background: var(--ok);
+}
+
+.stage .dot.bad {
+  background: var(--bad);
+}
+
+.stage .dot.warn {
+  background: var(--warn);
+}
+
+.stage .dot.accent {
+  background: var(--accent);
+}
+
+
+.menu {
+  min-width: 180px;
+  padding: 6px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: var(--r-md);
+  background: var(--raised);
+  box-shadow: var(--float);
+}
+
+.mi {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--r);
+  color: var(--t2);
+  cursor: pointer;
+}
+
+.mi:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-md);
+  background: var(--raised);
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--float);
+  color: var(--t1);
+  font-size: var(--fs-body);
+}
+
+.seg {
+  display: inline-flex;
+  height: 28px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--hover);
+  gap: 2px;
+}
+
+.seg button,
+.seg span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.seg .on {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Page and list entrance is intentionally absent. The shared `.in` stagger
+   replayed on every mount and animated only the first 12 rows, so surfaces
+   looked inconsistent. Explicit interaction surfaces (dialogs, menus, toasts)
+   keep their own entrance above. */
+
+@keyframes v2-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes v2-scrim-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

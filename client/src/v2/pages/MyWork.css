@@ -1,0 +1,314 @@
+/* My work — the two lists of things that belong to you.
+   Problems and reviews share one grid so stage, state and dates sit on the
+   same right-hand rails from page to page. Rows are scan lines, not cards:
+   a hairline between neighbours, a quiet stage tag, and one chevron. */
+
+.v2-mywork {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 44px 64px;
+}
+
+.v2-mywork__intro {
+  margin: 0 0 14px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+
+.v2-mywork__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 5px;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.v2-mywork__action:hover {
+  background: var(--hover);
+  color: var(--t1);
+}
+
+.v2-mywork__action:focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: 1px;
+}
+
+.v2-mywork__table {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-mywork__grid {
+  display: grid;
+  align-items: center;
+  gap: 14px;
+}
+
+.v2-mywork--problems .v2-mywork__grid {
+  grid-template-columns: 68px minmax(0, 1fr) 118px 56px 64px 14px;
+}
+
+.v2-mywork--reviews .v2-mywork__grid {
+  grid-template-columns: 68px minmax(0, 1fr) 118px 92px 64px 14px;
+}
+
+.v2-mywork__head {
+  min-height: 30px;
+  padding: 0 10px 0 9px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t4);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.v2-mywork__row {
+  min-height: 50px;
+  padding: 6px 10px 6px 9px;
+  border-bottom: var(--hairline) solid var(--line);
+  color: var(--t1);
+  text-decoration: none;
+}
+
+.v2-mywork__row:hover {
+  background: var(--hover);
+}
+
+.v2-mywork__row:focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: -2px;
+}
+
+.v2-mywork__code {
+  overflow: hidden;
+  color: var(--t4);
+  font-family: var(--mono, monospace);
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-mywork__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.v2-mywork__stmt {
+  overflow: hidden;
+  color: var(--t1);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  letter-spacing: -0.004em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-mywork__stmt .katex-render-root {
+  white-space: nowrap;
+}
+
+.v2-mywork__sub {
+  overflow: hidden;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-mywork__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 1px 7px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r);
+  background: var(--panel);
+  color: var(--t2);
+  font-size: 11.5px;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-mywork__tag .dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--t4);
+}
+
+.v2-mywork__tag.is-ok .dot {
+  background: var(--ok);
+}
+
+.v2-mywork__tag.is-bad .dot {
+  background: var(--bad);
+}
+
+.v2-mywork__tag.is-warn .dot {
+  background: var(--warn);
+}
+
+.v2-mywork__tag.is-accent .dot {
+  background: var(--accent);
+}
+
+.v2-mywork__review-state {
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  white-space: nowrap;
+}
+
+.v2-mywork__review-state.is-open {
+  color: var(--warn);
+}
+
+.v2-mywork__review-state.is-resolved,
+.v2-mywork__review-state.is-endorsed {
+  color: var(--ok);
+}
+
+.v2-mywork__elo,
+.v2-mywork__date {
+  color: var(--t4);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.v2-mywork__elo {
+  color: var(--t3);
+  text-align: right;
+}
+
+.v2-mywork__date {
+  text-align: left;
+}
+
+.v2-mywork__chevron {
+  justify-self: end;
+  color: var(--t4);
+}
+
+.v2-mywork__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 40px 0;
+  color: var(--t3);
+}
+
+.v2-mywork__empty p {
+  margin: 0;
+  color: var(--t2);
+  font-size: var(--fs-body);
+}
+
+.v2-mywork__empty a {
+  color: var(--t1);
+  font-size: var(--fs-meta);
+  text-decoration: none;
+  border-bottom: var(--hairline) solid var(--line-2);
+}
+
+.v2-mywork__empty a:hover {
+  border-bottom-color: var(--t3);
+}
+
+.v2-mywork__error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 9px 11px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 7px;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+}
+
+.v2-mywork__error button {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--t1);
+  font: inherit;
+  font-size: var(--fs-meta);
+  cursor: pointer;
+}
+
+.v2-mywork__error button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .v2-mywork {
+    padding: 18px 28px 64px;
+  }
+
+  .v2-mywork--problems .v2-mywork__grid {
+    grid-template-columns: 58px minmax(0, 1fr) 108px 48px 56px 14px;
+    gap: 10px;
+  }
+
+  .v2-mywork--reviews .v2-mywork__grid {
+    grid-template-columns: 58px minmax(0, 1fr) 108px 84px 56px 14px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 720px) {
+  .v2-mywork {
+    padding: 16px 24px 80px;
+  }
+
+  .v2-mywork__head {
+    display: none;
+  }
+
+  .v2-mywork__table {
+    border-top: 0;
+  }
+
+  .v2-mywork__row {
+    min-height: 56px;
+    padding: 8px 4px;
+  }
+
+  .v2-mywork--problems .v2-mywork__row {
+    grid-template-columns: minmax(0, 1fr) 104px 14px;
+    gap: 10px;
+  }
+
+  .v2-mywork--reviews .v2-mywork__row {
+    grid-template-columns: minmax(0, 1fr) 104px auto 14px;
+    gap: 10px;
+  }
+
+  .v2-mywork__code,
+  .v2-mywork__elo,
+  .v2-mywork__date {
+    display: none;
+  }
+}

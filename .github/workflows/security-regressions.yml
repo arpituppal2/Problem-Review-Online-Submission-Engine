@@ -1,0 +1,74 @@
+name: security-regressions
+
+on:
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ''
+      DIRECT_URL: ''
+      RLS_DATABASE_URL: ''
+      ALLOW_NO_DB: '1'
+      JWT_SECRET: isolated-ci-security-secret
+      PROSE_FIELD_ENCRYPTION_KEY: isolated-ci-field-key
+      PROSE_EMAIL_INDEX_KEY: isolated-ci-index-key
+      PROSE_TOURNAMENT_CODE_KEY: isolated-ci-code-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            client/package-lock.json
+            server/package-lock.json
+      - name: Install locked dependencies
+        run: |
+          npm ci --ignore-scripts
+          npm ci --prefix server
+          npm ci --ignore-scripts --prefix client
+      - name: Security HTTP and crypto regressions (isolated store)
+        working-directory: server
+        run: npx vitest run src/__tests__/passwordLogin.test.js src/__tests__/securityIncidentProbe.test.js src/__tests__/auth.test.js src/__tests__/sessionRecovery.test.js src/__tests__/adminMutation.test.js src/__tests__/passkey.test.js src/__tests__/csrf.test.js src/__tests__/supabase-bridge.test.js src/__tests__/maintenanceFlagCache.test.js src/__tests__/schemaParity.test.js
+      - name: Syntax, schema and client build
+        run: |
+          npm run build
+          npm run check:prisma
+      - name: Runtime dependency audits
+        run: |
+          npm audit --omit=dev
+          npm audit --omit=dev --prefix server
+          npm audit --omit=dev --prefix client
+      - name: Browser maintenance regressions
+        run: |
+          npx playwright install chromium --with-deps
+          VITE_API_URL=http://127.0.0.1:5000/api npm run dev --prefix client -- --host 127.0.0.1 --strictPort > /tmp/security-client.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:5173/ >/dev/null
+          node scripts/qa-security-client.mjs
+          node scripts/qa-session-lifetime.mjs

@@ -1,0 +1,50 @@
+/* Undo toast for AI-applied mutations. */
+.v2-undo-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 8px 10px 8px 14px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 9px;
+  background: var(--raised);
+  box-shadow: var(--shadow);
+  color: var(--t1);
+  font-size: 11.5px;
+  animation: v2-rise var(--motion-duration-enter) var(--motion-ease-enter);
+}
+.v2-undo-toast span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.v2-undo-toast button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 5px;
+  background: var(--panel);
+  color: var(--accent);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
+  cursor: pointer;
+  flex: none;
+}
+.v2-undo-toast .v2-undo-toast__close {
+  width: 22px;
+  padding: 0;
+  justify-content: center;
+  border-color: transparent;
+  color: var(--t4);
+}

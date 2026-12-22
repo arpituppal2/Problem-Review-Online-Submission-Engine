@@ -1,0 +1,637 @@
+.v2-fix-scout-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--raised));
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+.v2-fix-scout-note .btn {
+  flex: none;
+}
+
+.v2-fix-diff {
+  padding: 4px 0 12px;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--t2);
+}
+
+.v2-fix-diff__row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: start;
+}
+
+.v2-fix-diff__n {
+  padding-right: 10px;
+  color: var(--t4);
+  text-align: right;
+  font-size: var(--fs-meta);
+  user-select: none;
+}
+
+.v2-fix-diff__code {
+  padding: 0 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.v2-fix-diff__row.del .v2-fix-diff__code {
+  background: color-mix(in srgb, var(--bad) 9%, transparent);
+  color: color-mix(in srgb, var(--bad) 72%, var(--t1));
+  text-decoration: line-through;
+}
+
+.v2-fix-diff__row.add .v2-fix-diff__code {
+  background: color-mix(in srgb, var(--ok) 10%, transparent);
+  color: var(--t1);
+}
+
+/* ── Fix rail: amended reviews and aggregate test-solves ─────────────── */
+.v2-fix-examnote {
+  display: grid;
+  gap: 2px;
+  margin: 0 6px 12px;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--warn) 6%, var(--raised));
+}
+
+.v2-fix-examnote b {
+  color: var(--t1);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-fix-examnote span {
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+.v2-fix-stats {
+  margin: 4px 6px 12px;
+  padding: 10px 12px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: 8px;
+  background: var(--raised);
+}
+
+.v2-fix-stats .k {
+  margin-bottom: 4px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+}
+
+.v2-fix-stats .stats-line {
+  margin: 0 0 6px;
+  color: var(--t1);
+  font-size: var(--fs-meta);
+}
+
+.v2-fix-edited .link {
+  margin-left: 4px;
+  font-size: var(--fs-meta);
+}
+
+.v2-fix-previous {
+  margin: 6px 0 0;
+  padding: 6px 10px;
+  border-left: 2px solid var(--line-2);
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+}
+
+
+/* Shared Problem/Solution split: header rows and the drag line span both the
+   source and preview columns, so the two sides always break at the same y.
+   Section labels carry the grouping; no rules fence the editor. */
+
+.v2-ed.v2-fix-editor .pane {
+  border-right: 0;
+}
+
+.v2-write__props.v2-fix-props {
+  border-bottom: 0;
+  padding-bottom: 10px;
+}
+
+.v2-fix-section-note {
+  margin-left: auto;
+  font-weight: 400;
+  color: var(--t3);
+}
+
+.v2-fix-section-body--fill .latex-editor {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Blind review hides the key in this editor. Say so once, above the empty
+   answer field, so an empty box never reads as "the key was deleted". */
+.v2-fix-hidden-note {
+  margin: 0;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 6px;
+  background: var(--sunken, rgba(0, 0, 0, 0.025));
+  color: var(--t3);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.v2-write__answer-input:disabled {
+  color: var(--t4);
+  cursor: not-allowed;
+}
+
+
+/* Fix now borrows Write's shell: framed stacked fields beside one preview
+   card, with the review rail as a second card in the same column. */
+.v2-fix-feedback {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-top: 20px;
+  border: var(--hairline) solid var(--edge-line);
+  box-shadow: var(--edge-shadow);
+  border-radius: var(--r-lg);
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.v2-fix-preview-pane {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .v2-fix-page[data-mobile-view="feedback"] .v2-write__form,
+  .v2-fix-page[data-mobile-view="feedback"] .v2-fix-preview-pane,
+  .v2-fix-page[data-mobile-view="preview"] .v2-fix-feedback {
+    display: none;
+  }
+
+  .v2-fix-feedback {
+    margin-top: 16px;
+  }
+}
+
+/* Fix is the same desk as Write: a split sheet with framed editors above a
+   full-width Difficulty/Tags row. Only the review rail is its own. */
+.v2-write__meta-row.v2-fix__meta-row {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+}
+
+.v2-write__meta-row.v2-fix__meta-row .v2-write__meta-pane + .v2-write__meta-pane {
+  padding-left: 22px;
+  border-left: var(--hairline) solid var(--line);
+}
+
+.v2-fix-feedback__tabs {
+  display: flex;
+  flex: none;
+  gap: 16px;
+  align-items: center;
+  height: 44px;
+  padding: 0 14px;
+}
+
+.v2-fix-feedback__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--t3);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.v2-fix-feedback__tab:hover {
+  color: var(--t1);
+}
+
+.v2-fix-feedback__tab.on {
+  border-bottom-color: var(--t1);
+  color: var(--t1);
+}
+
+.v2-fix-feedback__tab span {
+  color: var(--t4);
+  font-size: var(--fs-meta);
+  font-weight: 400;
+}
+
+.v2-fix-feedback__body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 14px 14px;
+  overflow: auto;
+}
+
+.v2-fix-reviews__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0 2px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-fix-reviews__count {
+  color: var(--t4);
+  font-weight: 400;
+}
+
+.v2-fix-reviews__hint {
+  margin: 0 0 10px;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+.v2-fix-reviews {
+  display: grid;
+}
+
+.v2-fix-review {
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-fix-review:first-child {
+  border-top: 0;
+}
+
+.v2-fix-review__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v2-fix-review__chevron {
+  flex: none;
+  color: var(--t4);
+  transition: transform var(--motion-duration-120) var(--ease);
+}
+
+.v2-fix-review__chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.v2-fix-review__who {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--t2);
+  font-size: var(--fs-meta);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.v2-fix-review__when {
+  flex: none;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+
+.v2-fix-review__body {
+  padding: 0 0 12px 21px;
+}
+
+.v2-fix-review__body p {
+  margin: 0 0 6px;
+  color: var(--t2);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.v2-fix-review__edited,
+.v2-fix-review__note {
+  color: var(--t4);
+  font-size: var(--fs-meta) !important;
+}
+
+.v2-fix-review__edited .link {
+  margin-left: 4px;
+}
+
+.v2-fix-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+
+.v2-fix-tag--open {
+  background: var(--hover);
+  color: var(--t2);
+}
+
+.v2-fix-tag--resolved {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  color: var(--ok);
+}
+
+.v2-fix-tag--endorsed {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Commit is a centered decision, not a corner popover. */
+.v2-dialog.v2-commit-dialog {
+  width: min(460px, calc(100vw - 32px));
+}
+
+.v2-commit-field {
+  display: block;
+}
+
+.v2-commit-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--t3);
+  font-size: var(--fs-meta);
+  font-weight: 500;
+}
+
+.v2-commit-input {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--t1);
+  font: inherit;
+}
+
+.v2-commit-input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--accent-ring);
+}
+
+.v2-commit-hint {
+  margin: 6px 0 12px;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+.v2-commit-ask {
+  margin: 4px 0;
+  color: var(--t2);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+
+.v2-commit-ask__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.v2-commit-ask__bar span {
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+
+.v2-commit-list {
+  display: grid;
+  max-height: 230px;
+  margin: 4px 0 2px;
+  overflow: auto;
+}
+
+.v2-commit-review {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 2px;
+  border-top: var(--hairline) solid var(--line);
+  color: var(--t2);
+  font-size: var(--fs-body);
+  cursor: pointer;
+}
+
+.v2-commit-review:first-child {
+  border-top: 0;
+}
+
+.v2-commit-review input {
+  flex: none;
+  margin-top: 3px;
+  accent-color: var(--ink);
+}
+
+.v2-commit-review__text {
+  display: grid;
+  gap: 2px;
+}
+
+.v2-commit-review__meta {
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+
+@media (max-width: 600px) {
+  .v2-write__meta-row.v2-fix__meta-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .v2-write__meta-row.v2-fix__meta-row .v2-write__meta-pane + .v2-write__meta-pane {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .v2-fix-page[data-mobile-view="preview"] .v2-fix__meta-row,
+  .v2-fix-page[data-mobile-view="feedback"] .v2-fix__meta-row {
+    display: none;
+  }
+}
+
+/* Feedback and comments share one Live Chat-sized popup. */
+.v2-dialog.v2-fix-feedback-dialog {
+  display: flex;
+  flex-direction: column;
+  width: min(400px, calc(100vw - 32px));
+  height: min(540px, calc(100vh - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.v2-fix-feedback-dialog .v2-dialog__title {
+  flex: none;
+  margin: 0;
+  padding: 14px 48px 14px 16px;
+  border-bottom: var(--hairline) solid var(--line);
+  font-size: var(--fs-em);
+  font-weight: 600;
+}
+
+.v2-fix-feedback-dialog .v2-dialog__close {
+  top: 10px;
+  right: 10px;
+}
+
+/* The commit panel is a short form, not a chat transcript. Let it size to
+   its content instead of inheriting the feedback dialog's full height. */
+.v2-dialog.v2-fix-feedback-dialog.is-commit {
+  height: auto;
+  max-height: min(540px, calc(100vh - 32px));
+}
+
+.v2-fix-feedback-dialog.is-commit .v2-dialog__body {
+  flex: 0 0 auto;
+}
+
+.v2-fix-feedback-dialog .v2-dialog__body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.v2-fix-feedback-dialog .v2-dialog__footer {
+  flex: none;
+  margin-top: 0;
+  padding: 10px 14px;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-fix-feedback--dialog {
+  flex: 1;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+.v2-fix-commit-panel {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+}
+
+.v2-fix-comments {
+  display: grid;
+  gap: 2px;
+  margin: 4px 0 12px;
+}
+
+.v2-fix-comment {
+  padding: 9px 0;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-fix-comment:first-child {
+  border-top: 0;
+}
+
+.v2-fix-comment__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  color: var(--t4);
+  font-size: var(--fs-meta);
+}
+
+.v2-fix-comment__head b {
+  color: var(--t1);
+  font-weight: 500;
+}
+
+.v2-fix-comment p {
+  margin: 4px 0 0;
+  color: var(--t2);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.v2-fix-comment__replies {
+  margin: 8px 0 0 10px;
+  padding-left: 10px;
+  border-left: var(--hairline) solid var(--line);
+}
+
+.v2-fix-comment-form {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: var(--hairline) solid var(--line);
+}
+
+.v2-fix-comment-form__input {
+  width: 100%;
+  min-height: 72px;
+  padding: 8px 10px;
+  border: var(--hairline) solid var(--edge-line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--t1);
+  font: inherit;
+  resize: vertical;
+}
+
+.v2-fix-comment-form__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.v2-fix-review-error {
+  margin: 0 0 10px;
+  color: var(--bad);
+  font-size: var(--fs-meta);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .v2-dialog.v2-fix-feedback-dialog {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    max-height: calc(100vh - 16px);
+  }
+}

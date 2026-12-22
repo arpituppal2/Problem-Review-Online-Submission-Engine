@@ -1,0 +1,117 @@
+/* ══════════════════════════════════════════════════════════════
+   REDUCED MOTION — Respect user accessibility preferences
+══════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--motion-duration-0-01) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--motion-duration-0-01) !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   FOCUS VISIBLE — Global accessible focus styles
+═══════════════════════════════════════════════════════════════ */
+
+/* Skip link — visually hidden until keyboard-focus lands on it */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-4);
+  z-index: 9999;
+  transform: translateY(-200%);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent);
+  color: var(--color-text-inverse);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius-btn, 6px);
+  transition: transform var(--motion-duration-270)
+    var(--motion-ease-curve-cubic-bezier-0-16-1-0-3-);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Ensure custom focus styles are removed when using focus-visible */
+
+/* ═══════════════════════════════════════════════════════════════
+   APPLE HIG MULTI-DEVICE STANDARDS (macOS, iPadOS, iOS)
+   1. Minimum 44x44pt touch targets on touch interfaces (DESIGN p.18, INPUT p.38)
+   2. Minimum 16px font size on mobile inputs to eliminate iOS Safari auto-zoom
+   3. Strict zero horizontal overflow on mobile viewports
+   4. Native Safe Area Inset accommodation (top notch & bottom Home Indicator)
+═══════════════════════════════════════════════════════════════ */
+
+/* Zero horizontal scroll leakage */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100vw;
+  width: 100%;
+}
+
+/* Touch targets: 44x44pt minimum on coarse pointers & mobile viewports */
+@media (pointer: coarse), (max-width: 640px) {
+  button,
+  [role="button"],
+  .btn,
+  .btn-icon,
+  .btn-base {
+    min-height: max(32px, var(--touch-target-min, 44px));
+  }
+
+  /* Compact icon buttons expand hit target via minimum dimension */
+  .btn-icon,
+  .history-drawer-panel__close,
+  .modal-close-btn,
+  .problem-detail-toolbar__actions button {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* iOS Safari form input auto-zoom prevention: inputs must be >= 16px */
+@media (max-width: 768px) {
+  body:not(:has(.v2-app)) input:not([type="checkbox"]):not([type="radio"]),
+  body:not(:has(.v2-app)) textarea,
+  body:not(:has(.v2-app)) select,
+  .input-base,
+  .problem-editor-input,
+  .problem-editor-textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Mobile viewport bottom padding incorporating Apple Home Indicator */
+@media (max-width: 640px) {
+  .modal-dialog,
+  .library-modal,
+  .history-drawer-panel,
+  .problem-detail-page,
+  .public-page-shell {
+    padding-bottom: max(var(--space-4, 16px), env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Ensure KaTeX equations never overflow mobile screen width */
+.katex-display {
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+}
+.katex {
+  max-width: 100%;
+}

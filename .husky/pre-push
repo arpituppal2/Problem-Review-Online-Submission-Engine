@@ -1,0 +1,2 @@
+echo "[pre-push] Verifying Prisma schema consistency..."
+node scripts/verify-schema.mjs

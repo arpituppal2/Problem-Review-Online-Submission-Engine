@@ -1,0 +1,60 @@
+// @vitest-environment jsdom
+import React from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as jestDomMatchers from '@testing-library/jest-dom/matchers';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+
+expect.extend(jestDomMatchers);
+
+const mocks = vi.hoisted(() => ({
+  api: { get: vi.fn(), post: vi.fn() },
+  passkey: {
+    fetchPasskeyLoginOptions: vi.fn(),
+    isPasskeySupported: vi.fn(() => true),
+    verifyPasskeyLogin: vi.fn(),
+    markPasskeyEnrolledOnDevice: vi.fn(),
+  },
+  auth: { login: vi.fn(), consumePasskeySession: vi.fn() },
+}));
+
+vi.mock('../utils/api.js', () => ({ default: mocks.api }));
+vi.mock('../utils/passkey.js', () => mocks.passkey);
+vi.mock('../utils/AuthContext.jsx', () => ({ useAuth: () => mocks.auth }));
+vi.mock('../v2/authPreload.js', () => ({
+  warmAuthenticatedChunks: vi.fn(),
+  warmLandingData: vi.fn(),
+}));
+
+import Login from '../v2/pages/Login.jsx';
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocks.api.post.mockResolvedValue({ data: { exists: true } });
+  mocks.api.get.mockResolvedValue({ data: { valid: true } });
+  mocks.passkey.fetchPasskeyLoginOptions.mockResolvedValue(null);
+  mocks.passkey.isPasskeySupported.mockReturnValue(true);
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
+
+afterEach(() => cleanup());
+
+describe('Login passkey probe', () => {
+  it('probes passkey login options once when Continue opens the password step', async () => {
+    render(
+      React.createElement(MemoryRouter, { initialEntries: ['/login'] }, React.createElement(Login))
+    );
+
+    fireEvent.change(screen.getByLabelText('Team code'), { target: { value: 'TEAM1' } });
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'member@example.test' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(await screen.findByLabelText('Password')).toBeInTheDocument();
+    expect(mocks.passkey.fetchPasskeyLoginOptions).toHaveBeenCalledTimes(1);
+    expect(mocks.passkey.fetchPasskeyLoginOptions).toHaveBeenCalledWith(
+      'member@example.test',
+      'TEAM1'
+    );
+  });
+});

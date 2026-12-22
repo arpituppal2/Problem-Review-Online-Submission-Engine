@@ -1,0 +1,128 @@
+/*
+  The button language.
+
+  A — every text action: compact, no-wrap, regular weight, one 7px corner.
+      This is the default for actions across the workspace.
+  B — large, primary calls to action: a deliberate full-radius edge. Keep
+      this for the login hero pair; workspace actions share Type A.
+  C — icon-only controls: C1 is a circular standalone action (the Dashboard
+      filter), C2 is the quiet square/ghost icon used inside toolbars and
+      section headers.
+
+  Labels are never bold. The legacy sheet set every .btn to 600 and several
+  page sheets repeat it; this late layer owns the typography so a local rule
+  cannot reintroduce a bold button.
+*/
+
+:where(
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  input[type="button"],
+  input[type="submit"],
+  .btn,
+  .v2-hdr-new-btn,
+  .v2-hub-new,
+  .v2-auth-demo-btn
+),
+:where(
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  .btn,
+  .v2-hdr-new-btn,
+  .v2-hub-new,
+  .v2-auth-demo-btn
+) * {
+  font-weight: 400 !important;
+}
+
+/* Type A — text actions use the same non-pill corner. */
+.btn,
+.btn-primary,
+.btn-filled,
+.btn-outline,
+.btn-secondary,
+.btn-ghost,
+.btn-danger,
+.btn-cta,
+.btn-gold,
+.btn-tab,
+.btn-filter,
+.btn-sm,
+.v2-set-btn,
+.v2-hdr-new-btn,
+.v2-hub-new,
+.v2-auth-demo-btn {
+  border-radius: var(--r) !important;
+}
+
+/* Type B — the large login-screen actions keep the full edge. The Inbox
+   review actions share the Type A corner so Mark done and Open Problem read
+   as one pair. */
+.v2-auth-card--login-screen :is(
+  .btn,
+  .v2-auth-passkey-btn,
+  .v2-auth-demo-btn
+) {
+  border-radius: var(--r-full) !important;
+}
+
+/* Cold-start recovery — the login hero's pill pair, borrowed for the two ways
+   out of an unreachable server. The marketing `.landing-btn` treatment
+   (uppercase, 0.08em tracking, legacy corner) stays on the landing page. */
+.v2-coldstart-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 148px;
+  height: 44px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--r-full);
+  font-family: var(--font);
+  font-size: 14px;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.v2-coldstart-btn--primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.v2-coldstart-btn--outline {
+  background: var(--panel);
+  border-color: var(--edge-line);
+  box-shadow: 0 1px 2px rgb(15 17 20 / 0.04);
+  color: var(--t1);
+}
+
+.v2-coldstart-btn--outline:hover {
+  background: var(--hover);
+  border-color: var(--line);
+}
+
+.v2-coldstart-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+/* C2 — quiet icon controls share the Type A corner unless a component
+   explicitly gives itself a circular silhouette. */
+.ib,
+.v2-fullscreen-btn,
+.v2-hub-group__chevron,
+.v2-hub-group__grip,
+.v2-hub-filter__grip {
+  border-radius: var(--r) !important;
+}

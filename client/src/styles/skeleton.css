@@ -1,0 +1,48 @@
+/* ===============================================================
+   Skeleton loaders
+   The tone (`bg-[var(--skeleton-bg)]`) and radius live in the component
+   classes so a page can still tint one placeholder; this file owns only what
+   utilities cannot express: the sheen pseudo-element and its sweep.
+
+   The sweep is slow and low-contrast on purpose — loading states should read
+   as "working", not as a light show. `prefers-reduced-motion` freezes it at
+   the static tone, and the theme tokens make it visible in dark mode without
+   turning into a washed-out white band.
+   =============================================================== */
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Inherit the radius so the sweep is clipped to the same shape, even where
+     an ancestor overrides overflow. */
+  border-radius: inherit;
+  background: linear-gradient(
+    100deg,
+    transparent 25%,
+    var(--skeleton-sheen, rgba(255, 255, 255, 0.75)) 50%,
+    transparent 75%
+  );
+  transform: translateX(-100%);
+  animation: skeleton-sweep var(--motion-duration-2700) var(--ease-in-out)
+    infinite;
+  pointer-events: none;
+}
+
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    opacity: 0;
+  }
+}

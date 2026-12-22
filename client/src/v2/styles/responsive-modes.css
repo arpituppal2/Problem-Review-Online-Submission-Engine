@@ -1,0 +1,199 @@
+/* ── PROSE 5-Mode Responsive Engine ──────────────────────────────────────
+   Modes:
+   1. laptop: High-density desktop workstation
+   2. tablet-horizontal: iPad / Android tablet landscape (e.g. iPad 11" 1194x834)
+   3. tablet-vertical: iPad portrait (e.g. iPad 834x1194)
+   4. phone-horizontal: Phones rotated landscape (low vertical height)
+   5. phone-vertical: Standard handheld mobile portrait
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Tablet Landscape (e.g. iPad 11" in user screenshot) ───────────── */
+.v2-app[data-device-mode="tablet-horizontal"] {
+  --shell-header-h: 46px;
+}
+
+.v2-app[data-device-mode="tablet-horizontal"] .v2-rail-toggle {
+  /* Keep the touch hit area, but draw only the 16px outline glyph: no panel
+     tile, hairline or hover fill around the sidebar control. */
+  top: calc(var(--shell-frame-pad) + (var(--shell-header-h) - 34px) / 2);
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--t2);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+  cursor: pointer;
+}
+
+.v2-app[data-device-mode="tablet-horizontal"] .v2-rail-toggle:hover {
+  background: transparent;
+  color: var(--t1);
+}
+
+.v2-app[data-device-mode="tablet-horizontal"][data-collapsed="1"] .v2-hdr {
+  padding-left: 56px;
+}
+
+/* ── 2. Tablet Portrait (iPad 820-834px portrait) ─────────────────────── */
+.v2-app[data-device-mode="tablet-vertical"] {
+  --shell-header-h: 48px;
+}
+
+.v2-app[data-device-mode="tablet-vertical"] .v2-rail-toggle {
+  top: calc(var(--shell-frame-pad) + (var(--shell-header-h) - 36px) / 2);
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--t2);
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+
+.v2-app[data-device-mode="tablet-vertical"][data-collapsed="1"] .v2-hdr {
+  padding-left: 58px;
+}
+
+/* Tablet touch targets */
+.v2-app[data-device-mode="tablet-horizontal"] button,
+.v2-app[data-device-mode="tablet-vertical"] button,
+.v2-app[data-device-mode="tablet-horizontal"] a,
+.v2-app[data-device-mode="tablet-vertical"] a {
+  min-height: 32px;
+}
+
+/* ── 3. Phone Landscape (Short height, valuable vertical space) ────────── */
+.v2-app[data-device-mode="phone-horizontal"] {
+  --shell-header-h: 36px;
+  --shell-frame-pad: 0px;
+}
+
+.v2-app[data-device-mode="phone-horizontal"] .v2-hdr {
+  height: 36px;
+  padding: 0 12px;
+}
+
+.v2-app[data-device-mode="phone-horizontal"] .v2-statusbar {
+  display: none;
+}
+
+.v2-app[data-device-mode="phone-horizontal"] .v2-panel__content {
+  padding: 8px 12px;
+}
+
+/* ── 4. Phone Portrait (Narrow handheld) ───────────────────────────────── */
+.v2-app[data-device-mode="phone-vertical"] {
+  --shell-header-h: 44px;
+}
+
+/* ── Fullscreen toggle button next to Live Chat ───────────────────────── */
+.v2-chat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+.v2-chat-row .v2-chat-btn {
+  flex: 1;
+  min-width: 0;
+}
+
+.v2-fullscreen-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--t3, #8a8f98);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.v2-fullscreen-btn:hover {
+  background: var(--hover, rgba(255, 255, 255, 0.08));
+  color: var(--t1, #ffffff);
+}
+
+.v2-fullscreen-btn:focus-visible {
+  outline: 2px solid var(--focus, #2774ae);
+  outline-offset: -1px;
+}
+
+/* In tablet or touch, give fullscreen button a 36px target */
+@media (pointer: coarse) {
+  .v2-fullscreen-btn {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+/* ── Header Demo (?) button ────────────────────────────────────────────── */
+.v2-hdr-demo-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-left: 6px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--t3);
+  cursor: pointer;
+  vertical-align: middle;
+  touch-action: manipulation;
+  transition: color var(--motion-duration-120) var(--motion-ease-default);
+}
+
+/* The question mark is drawn at 13px. Keep that visual size, but give the
+   control a 28px hit target (44px on touch) so a near-miss still opens the
+   page tour. The pseudo-element is part of the button, so it needs no extra
+   markup or click handler. */
+.v2-hdr-demo-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 8px;
+  pointer-events: auto;
+}
+
+.v2-hdr-demo-btn svg { pointer-events: none; }
+
+@media (pointer: coarse) {
+  .v2-hdr-demo-btn {
+    width: 28px;
+    min-width: 28px;
+    margin-left: 0;
+  }
+
+  .v2-hdr-demo-btn::before {
+    inset: -6px -8px;
+  }
+}
+
+.v2-hdr-demo-btn:hover {
+  background: transparent;
+  color: var(--t1);
+  border: none;
+  transform: none;
+}
+
+.v2-hdr-demo-btn:focus-visible {
+  outline: 2px solid var(--t3);
+  outline-offset: 1px;
+}

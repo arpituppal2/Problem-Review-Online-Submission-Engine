@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="PROSE">
+  <rect x="1" y="1" width="46" height="46" fill="#F5F8FC" stroke="#2774AE" stroke-opacity="0.32" stroke-width="2"/>
+  <rect x="8" y="8" width="7" height="7" fill="#FFD100"/>
+  <rect x="17" y="8" width="7" height="7" fill="#2774AE"/>
+  <rect x="26" y="8" width="7" height="7" fill="#2774AE"/>
+  <rect x="8" y="17" width="7" height="7" fill="#FFD100"/>
+  <rect x="26" y="17" width="7" height="7" fill="#0A1628"/>
+  <rect x="8" y="26" width="7" height="7" fill="#FFD100"/>
+  <rect x="17" y="26" width="7" height="7" fill="#2774AE"/>
+  <rect x="26" y="26" width="7" height="7" fill="#2774AE"/>
+  <rect x="8" y="35" width="7" height="7" fill="#FFD100"/>
+  <rect x="35" y="35" width="7" height="7" fill="#0A1628"/>
+</svg>

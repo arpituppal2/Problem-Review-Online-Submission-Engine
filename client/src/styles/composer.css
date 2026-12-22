@@ -1,0 +1,107 @@
+/* One conversation composer across exams, problems, discussions, DMs and
+   live chat. The outer box owns the resize grip so the handle sits at the
+   bottom-right of the whole composer instead of the textarea's midpoint. */
+
+.ui-composer.ui-composer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 96px;
+  max-height: 340px;
+  padding: 0;
+  overflow: hidden;
+  resize: vertical;
+  border: var(--hairline, 1px) solid var(--edge-line, var(--color-border, #d9d9d9));
+  border-radius: 9px;
+  background: var(--panel, var(--color-surface, #fff));
+  box-shadow: var(--edge-shadow, none);
+  transition: border-color var(--motion-duration-160) var(--motion-ease-default);
+}
+
+.ui-composer.ui-composer:focus-within {
+  border-color: var(--t3, var(--color-accent, #2774ae));
+}
+
+.ui-composer .ui-composer__input {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 56px;
+  max-height: none;
+  margin: 0;
+  padding: 10px 12px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  color: var(--t1, var(--color-text, #111));
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.ui-composer .ui-composer__input::placeholder {
+  color: var(--t4, var(--color-text-muted, #8a8a8a));
+}
+
+.ui-composer > .v2-mention-field {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.ui-composer .v2-mention-field .ui-composer__input {
+  flex: 1 1 auto;
+}
+
+.ui-composer .v2-disc-preview {
+  flex: 1 1 auto;
+  max-height: none;
+  overflow-y: auto;
+}
+
+.ui-composer .ui-composer__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+  padding: 4px 18px 6px 12px;
+}
+
+.ui-composer .ui-composer__foot > [role='alert'] {
+  margin-right: auto;
+}
+
+.ui-composer .ui-composer__send {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin-left: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--t1, var(--color-text, #111));
+  color: var(--panel, var(--color-surface, #fff));
+  cursor: pointer;
+}
+
+.ui-composer .ui-composer__send:hover:not(:disabled) {
+  background: var(--t2, var(--color-text, #111));
+}
+
+.ui-composer .ui-composer__send:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ui-composer .prose-chat-attach-btn {
+  width: 26px;
+  height: 26px;
+}

@@ -1,0 +1,53 @@
+{
+  "name": "server",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "nodemon src/index.js",
+    "start": "node src/index.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "build": "find src -name '*.js' -print0 | xargs -0 -n1 node --check",
+    "db:push": "node src/scripts/db-push-retry.js",
+    "db:setup": "node src/scripts/db-setup.js",
+    "demo:seed": "node src/scripts/seed-demo.js",
+    "security:backfill": "node src/scripts/encrypt-backfill.js",
+    "elo:backfill": "node src/scripts/backfillElo.js",
+    "elo:regrade": "node src/scripts/regradeElo.js",
+    "audit:keys": "node src/scripts/auditKeyCorruption.js",
+    "search:backfill": "node src/scripts/backfillSearchIndex.js",
+    "auth:bridge-users": "node src/scripts/bridge-supabase-users.js",
+    "postinstall": "prisma generate",
+    "prisma:generate": "prisma generate",
+    "prisma:studio": "prisma studio"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "5.22.0",
+    "@sentry/node": "^11.12.0",
+    "@simplewebauthn/server": "^14.1.0",
+    "@supabase/supabase-js": "^2.119.0",
+    "bcryptjs": "^3.0.3",
+    "compression": "^1.8.1",
+    "cookie-parser": "^1.4.6",
+    "cors": "^2.8.5",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.4.0",
+    "pg": "^8.23.1",
+    "prisma": "5.22.0",
+    "stripe": "^23.1.0"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.0",
+    "nodemon": "^3.0.2",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.0"
+  }
+}
